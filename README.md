@@ -1,5 +1,7 @@
 # Numerical ASR Fidelity
 
+[Ayan Salmani](https://github.com/kayas881) · Independent Researcher, India
+
 **Does a speech recognizer write down the number a person said, or the number the
 context makes correct?** This repository holds the code, frozen protocols, aggregate
 results and report of a small, closed investigation into that question.
