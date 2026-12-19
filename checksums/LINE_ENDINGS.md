@@ -12,10 +12,12 @@ identical in both.
 `git cat-file blob`), and `published-bytes-v1.0.1.sha256` those at `v1.0.1`. That file
 cannot list its own hash, so it omits itself.
 
-These are the bytes Git stores and serves (clone, archive and raw downloads). A Windows
-checkout with `core.autocrlf=true` may convert files that are not pinned to LF; verify
-with `git -c core.autocrlf=false clone` or from a GitHub archive, for example:
-`sha256sum -c checksums/published-bytes-v1.0.1.sha256`.
+These are the bytes Git stores and serves in source archives and raw downloads. On
+Windows, Git checks out files with the `text` attribute using the platform line ending
+(CRLF) unless told otherwise, so verify against a GitHub source archive of the tag, or a
+clone made with `git -c core.autocrlf=false -c core.eol=lf clone`, for example:
+`sha256sum -c checksums/published-bytes-v1.0.1.sha256`. (The v1.0.1 tag's copy of this
+note suggested `core.autocrlf=false` alone, which is not enough on Windows.)
 
 | file | working-copy SHA-256 (CRLF) | published SHA-256 (LF, tag v1.0.0) |
 |---|---|---|
