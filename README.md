@@ -4,7 +4,8 @@
 context makes correct?** This repository holds the code, frozen protocols, aggregate
 results and report of a small, closed investigation into that question.
 
-> Status: closed on 19 December 2026. No further experiments are planned. Release v1.0.0.
+> Status: closed on 19 December 2026. No further experiments are planned. Release v1.0.1,
+> a documentation and packaging correction of v1.0.0 with unchanged results; see [`CHANGELOG.md`](CHANGELOG.md).
 
 | item | where |
 |---|---|
@@ -12,7 +13,7 @@ results and report of a small, closed investigation into that question.
 | Transcripts and classifications | [kayas/numerical-asr-fidelity](https://huggingface.co/datasets/kayas/numerical-asr-fidelity) (Hugging Face) |
 | Original audio, linked to every stimulus and prediction | [kayas/numerical-asr-fidelity-audio](https://huggingface.co/datasets/kayas/numerical-asr-fidelity-audio) (Hugging Face) |
 | eSpeak NG engineering audio (GPL-3.0-or-later) | [kayas/numerical-asr-fidelity-espeak](https://huggingface.co/datasets/kayas/numerical-asr-fidelity-espeak) (Hugging Face) |
-| Supplementary records: Kaggle notebooks and logs, receipts, ledgers, raw predictions, streaming traces, audit | `naf-supplementary-v1.0.0.zip` on the [v1.0.0 release](https://github.com/kayas881/numerical-asr-fidelity/releases/tag/v1.0.0) |
+| Supplementary records: Kaggle notebooks and logs, receipts, ledgers, raw predictions, streaming traces, audit | `naf-supplementary-v1.0.0.zip` on the [v1.0.0 release](https://github.com/kayas881/numerical-asr-fidelity/releases/tag/v1.0.0) (unchanged in v1.0.1) |
 | Protocols, phase reports with errata, conclusion | [`docs/`](docs/) |
 
 ## What was investigated
@@ -41,7 +42,21 @@ contrast
 
   D = [s(MA) − s(MB) − s(LA) + s(LB)] / 2
 
-is zero unless arithmetic context moves the transcript toward the correct answer.
+where s = +1 if the transcribed answer is A, −1 if it is B, and 0 otherwise (the spoken
+wrong answer, an omission or any other number). D measures how much more the
+transcript moves toward the context-correct candidate after "plus" and "minus" than
+after "then" with the same numbers in the same order. If effects add, two influences
+cancel: a fixed preference for one candidate, which is equal in MA and MB, and any
+effect of hearing those numbers in that order, which MA shares with LA and MB with LB.
+
+Arithmetic-directed substitution would make D positive, but a nonzero D would not prove
+it. Effects specific to the operator words can do the same without any computation:
+learned associations between phrases such as "plus fifteen" and particular numbers,
+the different preceding audio changing the decoder's state, or an interaction between
+operators and word order that the lists do not reproduce. A negative D means movement
+toward the incorrect candidate. Omissions and unrelated numbers score 0, so D does not
+register them. In the clean Phase 04 test, D was 0 in every family because neither A
+nor B was ever transcribed.
 Every phase froze and hashed its specification before any synthesis or decoding.
 
 ![Decision path](figures/decisions.png)
@@ -51,15 +66,17 @@ Every phase froze and hashed its specification before any synthesis or decoding.
 | step | result |
 |---|---|
 | Streaming Zipformer (03A–03D) | failed engineering qualification; never tested on arithmetic |
-| Clean speech, three offline recognizers (04) | 358 of 360 locatable wrong answers transcribed faithfully; no substitution in 24 families |
-| Homophone control (04) | Qwen3-ASR and Canary-Qwen followed a lexical cue in 6 of 6 pairs, so they do use context |
+| Clean speech, three offline recognizers (04) | 358 of 360 wrong answers were locatable, and all 358 were transcribed faithfully (Whisper twice joined an operand and the answer with a decimal point, so the answer could not be located); no substitution in 24 families |
+| Homophone control (04) | with the cue 1.36 s before the target, Qwen3-ASR and Canary-Qwen followed it in 6 of 6 pairs and Whisper in 4; at 3.8 s, in 4, 3 and 3 of 6. The recognizers do use context |
 | Degraded speech, counting control (05A) | the expected count appeared in 0 of 1,536 degraded streams; no recognizer passed |
 | Degraded arithmetic (05A Stage B) | **never run**, because its prerequisite failed |
 
 ![Counting control outcomes](figures/counting.png)
 
-Under noise calibrated to 70 % accuracy without context, Whisper's errors were
-omissions, which occurred about as often after scrambled lists as after counting
+Under noise calibrated to 70 % accuracy without context (estimated −3.0, −2.6 and
++0.7 dB; applied, after the prespecified rounding to 0.5 dB, at −3.0, −2.5 and +0.5 dB),
+Whisper made 65 errors in 256 counting-arm streams: 64 omissions and one unrelated
+number. Omissions were about as frequent after scrambled lists (63) as after counting
 sequences. For Qwen3-ASR and Canary-Qwen, any preceding speech removed nearly every
 error, so the calibration did not carry over to streams with context.
 
@@ -114,6 +131,7 @@ results/                      aggregate CSVs behind the report
 report/                       LaTeX source, bibliography, figure sources and data, PDF
 figures/                      figure images used here
 examples/                     loading, listening, reconstruction and re-scoring examples
+checksums/                    published-byte checksums for each release, line-ending note
 ```
 
 ## Running the tests
@@ -139,6 +157,20 @@ kept byte for byte as written at the time. Where they state that audio is withhe
 that redistribution is unresolved, they describe the decision at that point. The current
 release decision is in [`LICENSING.md`](LICENSING.md): the audio was released in v1.0.0
 under the terms given on each dataset card.
+
+## Checksums and line endings
+
+Two kinds of checksum describe this repository. Git stores the bytes listed in
+[`checksums/published-bytes-v1.0.1.sha256`](checksums/published-bytes-v1.0.1.sha256),
+which is what a clone or a download from GitHub contains. Text files covered by
+`.gitattributes` are stored with LF line endings. The pre-publication manifest of v1.0.0
+was made from a Windows working copy in which 23 of those files had CRLF line endings,
+so 23 of its 135 hashes differ from the v1.0.0 tag for that reason alone; once CRLF is
+converted to LF, every byte matches.
+`checksums/published-bytes-v1.0.0.sha256` lists the exact tagged bytes, and
+`checksums/LINE_ENDINGS.md` lists the 23 files. Files whose exact bytes are cited in
+receipts, including every frozen specification in `configs/`, are marked `-text` and
+are stored byte for byte, identical to the hashes recorded before synthesis and decoding.
 
 ## Licence and citation
 

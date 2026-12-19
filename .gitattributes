@@ -12,3 +12,5 @@ configs/speechsource-03c.json -text
 configs/contextreach-03d.json -text
 configs/phase04-04.json -text
 configs/phase05a-stage-a.json -text
+# Checksum lists are verified byte for byte.
+checksums/*.sha256 -text

@@ -4,8 +4,8 @@
 # Requires: huggingface_hub (for the download) and pyarrow.
 set -e
 if command -v hf >/dev/null 2>&1; then
-  hf download kayas/numerical-asr-fidelity-audio --repo-type dataset --revision v1.0.0 --local-dir naf-audio
+  hf download kayas/numerical-asr-fidelity-audio --repo-type dataset --revision v1.0.1 --local-dir naf-audio
 else
-  huggingface-cli download kayas/numerical-asr-fidelity-audio --repo-type dataset --revision v1.0.0 --local-dir naf-audio
+  huggingface-cli download kayas/numerical-asr-fidelity-audio --repo-type dataset --revision v1.0.1 --local-dir naf-audio
 fi
 python naf-audio/tools/reconstruct.py naf-audio naf-rebuilt

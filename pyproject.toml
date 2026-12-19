@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "numerical-asr-fidelity"
-version = "1.0.0"
+version = "1.0.1"
 description = "Code, protocols and analysis for a closed study of numerical fidelity in speech recognition"
 requires-python = ">=3.11,<3.12"
 dependencies = []
