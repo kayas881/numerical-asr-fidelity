@@ -6,7 +6,7 @@ results and report of a small, closed investigation into that question.
 
 > Status: closed on 19 December 2026. No further experiments are planned. Release v1.0.0.
 
-| | |
+| item | where |
 |---|---|
 | Technical report | [`report/main.pdf`](report/main.pdf) (LaTeX source, bibliography and figure sources in [`report/`](report/)) |
 | Transcripts and classifications | [kayas/numerical-asr-fidelity](https://huggingface.co/datasets/kayas/numerical-asr-fidelity) (Hugging Face) |
