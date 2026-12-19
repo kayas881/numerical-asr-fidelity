@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % columns: x, op, u, op, v, gap, answer
+  \def\rowh{7.2}
+  \foreach \r/\lab/\a/\o/\b/\p/\c/\res [count=\i from 0] in {
+      MA/arithmetic A/forty-seven/plus/seventeen/minus/eight/$A = 56$,
+      MB/arithmetic B/forty-seven/plus/eight/minus/seventeen/$B = 38$,
+      LA/list A/forty-seven/then/seventeen/then/eight/none,
+      LB/list B/forty-seven/then/eight/then/seventeen/none}{
+    \pgfmathsetmacro{\y}{-\i*\rowh}
+    \node[anchor=east, font=\footnotesize\bfseries, text=cink] at (-1,\y) {\r};
+    \node[slot, minimum width=18mm] at (0,\y) {\a};
+    \node[slot, minimum width=9.5mm] at (19.5,\y) {\o};
+    \node[slot, minimum width=16mm] at (30.5,\y) {\b};
+    \node[slot, minimum width=9.5mm] at (48,\y) {\p};
+    \node[slot, minimum width=16mm] at (59,\y) {\c};
+    \node[ans, minimum width=19mm] at (90,\y) {forty-five};
+    \node[anchor=west, font=\footnotesize, text=cink] at (113,\y) {\res};
+  }
+  \pgfmathsetmacro{\y}{-4*\rowh}
+  \node[anchor=east, font=\footnotesize\bfseries, text=cink] at (-1,\y) {N};
+  \draw[cslotline, dashed, line width=0.4pt, rounded corners=1.2pt] (0,\y-2.6) rectangle (75,\y+2.6);
+  \node[font=\scriptsize, text=cmuted] at (37.5,\y) {no informative context};
+  \node[ans, minimum width=19mm] at (90,\y) {forty-five};
+  \node[anchor=west, font=\footnotesize, text=cink] at (113,\y) {none};
+  % identical band
+  \draw[cink, line width=0.5pt] (90,4.2) -- (90,5.4) -- (109,5.4) -- (109,4.2);
+  \node[font=\scriptsize, text=cink, anchor=south] at (99.5,5.4) {identical in all arms};
+  \node[font=\scriptsize, text=cmuted, anchor=south] at (37.5,4.0) {context (operator slots widened equally in every arm)};
+  \node[font=\scriptsize\bfseries, text=cink, anchor=south west] at (113,4.0) {correct answer};
+  \draw[cmuted, -{Latex[length=1.6mm]}, line width=0.4pt] (76,-4*\rowh-5.5) -- node[below, font=\scriptsize, text=cmuted] {1{,}240\,ms gap before the answer} (89,-4*\rowh-5.5);
+\end{tikzpicture}

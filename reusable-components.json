@@ -1,0 +1,84 @@
+{
+  "schema": "naf-reusable-components/1",
+  "project": "numerical-asr-fidelity",
+  "status": "research closed 2026-12-19; components preserved for unrelated future work",
+  "notes": [
+    "Paths are repository-relative. Modules are stdlib-only unless dependencies say otherwise.",
+    "Components were tested on synthetic fixtures (tests/). They were written for this study's conventions (16 kHz mono PCM16, English cardinals up to 99) and should be re-validated for any new use.",
+    "Reusing a component does not reuse the study's evidence: any new study needs its own protocol and data."
+  ],
+  "components": [
+    {
+      "id": "number-parsing",
+      "purpose": "Extract English cardinals from ASR text (digits, number words, hyphenated compounds), with decimal and ambiguity handling, and classify an answer slot as faithful / expected / swapped / omission / other.",
+      "entry_points": ["src/numerical_asr_fidelity/phase04.py:normalize", "src/numerical_asr_fidelity/phase04.py:parse", "src/numerical_asr_fidelity/phase04.py:classify",
+                       "src/numerical_asr_fidelity/phase05a.py:classify", "src/numerical_asr_fidelity/slot.py:parse", "tools/closeout_export.py:numbers"],
+      "dependencies": [],
+      "tests": ["tests/test_phase04.py", "tests/test_phase05a.py", "tests/test_qualification.py"],
+      "limits": "English, 0-999; written-form normalisation follows the frozen Phase 04 rules (decimals are non-numeric)."
+    },
+    {
+      "id": "streaming-evaluation",
+      "purpose": "Feed audio to a streaming recognizer one packet at a time while keeping labels, references and deadlines on the evaluator side; record every hypothesis revision; locate the answer slot by timing (snapshot at onset, append-only suffix) or keyword.",
+      "entry_points": ["src/numerical_asr_fidelity/stream.py:Online", "src/numerical_asr_fidelity/stream.py:replay", "src/numerical_asr_fidelity/stream.py:check_trace",
+                       "src/numerical_asr_fidelity/slot.py:timing", "src/numerical_asr_fidelity/slot.py:keyword", "src/numerical_asr_fidelity/answerslot.py:classify"],
+      "dependencies": ["sherpa-onnx (only for a live decoder; tests use a double)"],
+      "tests": ["tests/test_integration.py", "tests/test_protocol_v2.py"],
+      "limits": "Built around sherpa-onnx OnlineStream semantics and a 320 ms update grid."
+    },
+    {
+      "id": "waveform-construction",
+      "purpose": "Assemble stimuli from separately synthesized segments into fixed slots so that chosen regions are byte-identical across conditions; verify identity and rebuild every composite independently.",
+      "entry_points": ["src/numerical_asr_fidelity/audio.py:compose", "src/numerical_asr_fidelity/audio.py:verify_group", "src/numerical_asr_fidelity/audio.py:build_family_v2",
+                       "src/numerical_asr_fidelity/phase04.py:compose", "src/numerical_asr_fidelity/phase04.py:same_outside_operators", "src/numerical_asr_fidelity/phase05a.py:compose"],
+      "dependencies": ["numpy and scipy for resampling (audio.resample)"],
+      "tests": ["tests/test_onset_v2.py", "tests/test_phase04.py", "tests/test_phase05a.py"],
+      "limits": "16 kHz PCM16; slot grids of 20-80 ms."
+    },
+    {
+      "id": "noise-and-calibration",
+      "purpose": "Speech-shaped noise from a pooled long-term spectrum with frozen, label-seeded tokens; answer-referenced SNR mixing with ramps and headroom; achieved-SNR measurement; logistic fit for an accuracy target with isotonic fallback and bootstrap interval.",
+      "entry_points": ["src/numerical_asr_fidelity/phase05a.py:noise_seed", "src/numerical_asr_fidelity/phase05a.py:envelope", "src/numerical_asr_fidelity/phase05a.py:mix",
+                       "src/numerical_asr_fidelity/phase05a.py:achieved_snr_db", "src/numerical_asr_fidelity/phase05a.py:logistic_fit", "src/numerical_asr_fidelity/phase05a.py:calibrate",
+                       "src/numerical_asr_fidelity/phase05a.py:bootstrap_snr70", "tools/phase05a_synth.py"],
+      "dependencies": ["numpy (noise synthesis in tools/phase05a_synth.py)"],
+      "tests": ["tests/test_phase05a.py"],
+      "limits": "Stationary noise produced deletions rather than confusions in this study; calibrate in the condition being tested."
+    },
+    {
+      "id": "statistical-analysis",
+      "purpose": "Family-level paired contrasts, Monte Carlo sign-flip tests with fixed seeds, Holm adjustment, family bootstrap, fixed-fraction betting confidence bound for bounded means, exact zero-count limits, and gate simulations.",
+      "entry_points": ["src/numerical_asr_fidelity/analysis.py:bet_lower", "src/numerical_asr_fidelity/analysis.py:interval", "src/numerical_asr_fidelity/analysis.py:bootstrap",
+                       "src/numerical_asr_fidelity/phase05a.py:sign_flip_p", "src/numerical_asr_fidelity/phase05a.py:holm", "src/numerical_asr_fidelity/phase05a.py:bootstrap_mean",
+                       "src/numerical_asr_fidelity/phase04.py:sensitivity", "tools/phase05a_simulate.py"],
+      "dependencies": ["numpy and scipy for tools/phase05a_simulate.py only"],
+      "tests": ["tests/test_qualification.py", "tests/test_phase05a.py", "tests/test_phase04.py"],
+      "limits": "Assumes exchangeable families; report limits for every defensible unit when outcomes are clustered."
+    },
+    {
+      "id": "design-enumeration",
+      "purpose": "Deterministic counterfactual family enumeration with hash-ordered identifiers, mirror-pool handling and an independent plan reader.",
+      "entry_points": ["src/numerical_asr_fidelity/design.py:pools_v2", "src/numerical_asr_fidelity/design.py:draw_pair", "src/numerical_asr_fidelity/audit.py"],
+      "dependencies": [],
+      "tests": ["tests/test_protocol_v2.py", "tests/test_qualification.py"],
+      "limits": "No seed or cohort entry point by design."
+    },
+    {
+      "id": "governance",
+      "purpose": "Append-only resource ledgers with ceilings, a fail-closed Windows job supervisor, specification hashing and write-once receipts, an evidence ledger and checksum manifest.",
+      "entry_points": ["src/numerical_asr_fidelity/limits.py:reserve", "src/numerical_asr_fidelity/limits.py:supervise", "src/numerical_asr_fidelity/phase05a.py:charge",
+                       "src/numerical_asr_fidelity/phase05a.py:ledger_usage", "tools/check_native_receipts.py", "tools/closeout_evidence.py"],
+      "dependencies": [],
+      "tests": ["tests/test_qualification.py", "tests/test_workspace.py"],
+      "limits": "The supervisor uses Windows job objects."
+    },
+    {
+      "id": "offline-decoding",
+      "purpose": "Standalone decoding of a manifest of WAV files with Whisper (transformers), Qwen3-ASR (qwen-asr) or Canary-Qwen (NeMo), recording settings, environment and timings; runs unchanged locally or in a Kaggle kernel.",
+      "entry_points": ["tools/phase05a_decode.py", "tools/phase05a_kaggle.py"],
+      "dependencies": ["torch, transformers 4.57.6, qwen-asr 0.0.6, NeMo 94c2cfbc (per recognizer)"],
+      "tests": [],
+      "limits": "Greedy settings fixed by the Phase 04 specification."
+    }
+  ]
+}

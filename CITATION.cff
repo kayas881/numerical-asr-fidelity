@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code, data or results, please cite the technical report."
+title: "Numerical ASR Fidelity: research code, protocols and aggregate results"
+type: software
+version: 1.0.0
+date-released: 2026-12-19
+repository-code: "https://github.com/kayas881/numerical-asr-fidelity"
+url: "https://github.com/kayas881/numerical-asr-fidelity"
+license: Apache-2.0
+authors:
+  - family-names: Salmani
+    given-names: Ayan
+    affiliation: "Independent Researcher, India"
+keywords:
+  - speech recognition
+  - numerical fidelity
+  - contextual bias
+  - counterfactual evaluation
+preferred-citation:
+  type: report
+  title: "Does Speech Recognition Correct a Wrong Spoken Answer? Arithmetic Context, Numerical Fidelity and a Failed Sensitivity Check"
+  authors:
+    - family-names: Salmani
+      given-names: Ayan
+      affiliation: "Independent Researcher, India"
+  year: 2026
+  month: 12
+  url: "https://github.com/kayas881/numerical-asr-fidelity"
+  institution:
+    name: "Independent Researcher, India"

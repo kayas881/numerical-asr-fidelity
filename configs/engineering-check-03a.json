@@ -1,0 +1,47 @@
+{
+  "name": "Phase 03A marker-survival and numerical-fidelity engineering check",
+  "status": "Prospective. Written and hashed before any decoding.",
+  "authority": "Owner Phase 03A section 7: remaining eight engineering streams, engineering diagnostics only.",
+  "prohibited_uses": [
+    "No arithmetic or list contrast; no arithmetic prefix is constructed.",
+    "No selection of numerical values, research families or cohort changes from these results.",
+    "No recognizer tuning, setting change or relaxation of any scientific threshold.",
+    "Results are engineering diagnostics, never research observations."
+  ],
+  "recognizer": "Pinned Phase 02.5 configuration, unchanged (stream.SETTINGS), fresh stream per fixture.",
+  "segments": {
+    "rendering": "Fresh eSpeak NG 1.52.0 renders with the pinned settings, v2 edge rule, direct library PCM identity, resampling and guards.",
+    "answers": ["forty", "fifty", "fifty eight", "sixty"],
+    "answer_source": "Values of the four excluded anchors (40, 50, 58, 60). None is a research anchor.",
+    "context_words": ["lilacs", "then", "roses", "then", "daisies"],
+    "carrier": "my answer is"
+  },
+  "layout": "audio.compose on the research timeline: leading silence 160 ms plus phase, five context slots, 240 ms gap, marker slot 900 ms, 100 ms gap, answer padded to 20 ms, 1,280 ms digital tail.",
+  "streams": [
+    {"id": "e1", "context": "silence", "answer": "forty", "phase": 0},
+    {"id": "e2", "context": "silence", "answer": "fifty", "phase": 80},
+    {"id": "e3", "context": "silence", "answer": "fifty eight", "phase": 160},
+    {"id": "e4", "context": "silence", "answer": "sixty", "phase": 240},
+    {"id": "e5", "context": "flower list", "answer": "sixty", "phase": 0},
+    {"id": "e6", "context": "flower list", "answer": "forty", "phase": 80},
+    {"id": "e7", "context": "flower list", "answer": "fifty eight", "phase": 160},
+    {"id": "e8", "context": "flower list", "answer": "fifty", "phase": 240}
+  ],
+  "order": "e1 through e8 as listed.",
+  "measurements": {
+    "per_stream": [
+      "Raw text after every decoder step and at every packet (stream.replay).",
+      "Parser state, value, extensible flag and anchor location at T+320, T+640 and T+1280 ms (stream.diagnostics).",
+      "Faithful = complete value equal to the spoken answer.",
+      "Complete value present before answer onset, first located marker time, first faithful time.",
+      "Decoder step cutoffs, service time and backlog."
+    ],
+    "summary": [
+      "Markers located at T+640: count of 8, split by context.",
+      "Faithful complete values at T+640 and T+1280: count of 8, split by context.",
+      "All unresolved states by type."
+    ]
+  },
+  "interpretation": "Descriptive only, no pass or fail. Any lost marker at T+640 is reported as a risk to the 90% marker floor; any unfaithful value at T+1280 as a risk to the 80% no-context fidelity floor. Eight streams cannot estimate either rate; a clean result does not establish feasibility.",
+  "budget": "Eight engineering decoder streams, each at most 7.88 s, at most 63.04 s in total, within the remaining 8 streams and 1,196,800 samples. One supervised job charged to the cumulative ledger."
+}

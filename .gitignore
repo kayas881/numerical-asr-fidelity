@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.local.toml
+# LaTeX intermediates
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out

@@ -1,0 +1,4 @@
+recognizer,no_context_correct,no_context_n,context_correct,context_n
+whisper-small.en,29,32,92,128
+qwen3-asr-0.6b,27,32,128,128
+canary-qwen-2.5b,25,32,128,128

@@ -1,0 +1,30 @@
+% Shared figure style. Categorical colours: first three slots of a CVD-validated palette.
+\definecolor{cwhisper}{HTML}{257DE0}
+\definecolor{cqwen}{HTML}{F47230}
+\definecolor{ccanary}{HTML}{00B894}
+\definecolor{cfaith}{HTML}{CFCFCF}
+\definecolor{comit}{HTML}{4D4D4D}
+\definecolor{cother}{HTML}{6A4CE2}
+\definecolor{cink}{HTML}{1F1F1F}
+\definecolor{cmuted}{HTML}{6B6B6B}
+\definecolor{cgrid}{HTML}{E6E6E6}
+\definecolor{cslot}{HTML}{EEF2F7}
+\definecolor{cslotline}{HTML}{9AA9BC}
+\pgfplotsset{
+  nafaxis/.style={
+    axis line style={cmuted, line width=0.4pt},
+    tick style={cmuted, line width=0.4pt},
+    tick label style={font=\footnotesize, text=cink},
+    label style={font=\footnotesize, text=cink},
+    title style={font=\footnotesize\bfseries, text=cink},
+    grid style={cgrid, line width=0.4pt},
+    major tick length=2.5pt,
+    axis lines*=left,
+    legend style={font=\footnotesize, draw=none, fill=none},
+  },
+}
+\tikzset{
+  slot/.style={draw=cslotline, fill=cslot, line width=0.4pt, rounded corners=1.2pt, minimum height=5.2mm, inner sep=1pt, font=\scriptsize, text=cink, anchor=west},
+  ans/.style={slot, draw=cink, fill=cink!8, line width=0.6pt},
+}
+\pgfplotsset{table/col sep=comma}

@@ -1,0 +1,4 @@
+recognizer,intercept,slope,snr70_db,snr70_ci_lo,snr70_ci_hi,primary_db
+whisper-small.en,3.052899,0.731771,-3.014,-4.194,-2.034,-3.0
+qwen3-asr-0.6b,2.549817,0.665762,-2.557,-4.07,-1.247,-2.5
+canary-qwen-2.5b,0.400033,0.602007,0.743,-0.843,2.358,0.5

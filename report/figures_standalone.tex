@@ -1,0 +1,20 @@
+% Each figure as its own cropped page, for the repository README.
+\documentclass[11pt,border=6pt,multi=figpage]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\newenvironment{figpage}{\begin{minipage}{150mm}\centering}{\end{minipage}}
+\input{figures/style.tex}
+\begin{document}
+\begin{figpage}\input{figures/fig_construction.tex}\end{figpage}
+\begin{figpage}\input{figures/fig_decisions.tex}\end{figpage}
+\begin{figpage}\input{figures/fig_fidelity.tex}\end{figpage}
+\begin{figpage}\input{figures/fig_calibration.tex}\end{figpage}
+\begin{figpage}\input{figures/fig_counting.tex}\end{figpage}
+\begin{figpage}\input{figures/fig_paired.tex}\end{figpage}
+\end{document}

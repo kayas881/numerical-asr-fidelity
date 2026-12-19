@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\begin{axis}[nafaxis, name=ctx, width=62mm, height=46mm,
+    xmin=0.45, xmax=1.04, ymin=-0.6, ymax=2.6, ytick={0,1,2},
+    yticklabels={Canary-Qwen, Qwen3-ASR, Whisper},
+    xtick={0.5,0.75,1}, xticklabels={0.50,0.75,1},
+    xlabel={exact answers at the shared noise token}, xmajorgrids,
+    title={(a) answer alone vs.\ after context}, title style={at={(0,1.03)}, anchor=south west},
+    legend style={at={(0.5,-0.36)}, anchor=north, legend columns=2, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}, legend cell align=left]
+  \addplot[only marks, mark=o, mark size=2.3pt, cink, line width=0.7pt, error bars/.cd, x dir=both, x explicit, error bar style={cmuted, line width=0.4pt}, error mark=none]
+    table[x=pn, y expr=\thisrow{y}+0.14, x error minus=pnm, x error plus=pnp] {data/fig_context.csv};
+  \addplot[only marks, mark=*, mark size=2.3pt, cink, error bars/.cd, x dir=both, x explicit, error bar style={cmuted, line width=0.4pt}, error mark=none]
+    table[x=pc, y expr=\thisrow{y}-0.14, x error minus=pcm, x error plus=pcp] {data/fig_context.csv};
+  \legend{no context (32), after context (128)}
+\end{axis}
+\begin{axis}[nafaxis, at={(ctx.east)}, anchor=west, xshift=24mm, width=52mm, height=52mm, xmin=-0.6, xmax=8.6, ymin=-0.6, ymax=8.6,
+    xtick={0,2,4,6,8}, ytick={0,2,4,6,8},
+    xlabel={Whisper errors, counting arms (of 8)}, ylabel={scrambled arms (of 8)},
+    grid=major, clip=false,
+    title={(b) errors per family}, title style={at={(0,1.03)}, anchor=south west}]
+  \addplot[cmuted, dashed, line width=0.4pt, domain=-0.6:8.6, samples=2] {x};
+  \addplot[scatter, only marks, mark=*, fill=cwhisper, draw=white, scatter/use mapped color={draw=white, fill=cwhisper},
+      visualization depends on={\thisrow{size} \as \r}, scatter/@pre marker code/.append style={/tikz/mark size=\r},
+      point meta=explicit symbolic, nodes near coords={\pgfplotspointmeta}, nodes near coords style={font=\tiny, text=cink, anchor=south west, inner sep=1.2pt}]
+    table[x=c, y=s, meta=families] {data/fig_whisper_families.csv};
+\end{axis}
+\end{tikzpicture}

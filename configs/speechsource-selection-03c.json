@@ -1,0 +1,32 @@
+{
+ "phase": "03C",
+ "recorded_before": "acquisition and any synthesis or recognition with the selected source",
+ "hard_constraints": {
+  "H1_rights": "open weights under a licence with no non-commercial, disclosure or output restriction; dataset licence verifiable from a primary source",
+  "H2_runtime": "Windows, Python 3.11, CPU; prefer the pinned sherpa-onnx 1.13.3 runtime (no new Python dependency); total acquisition <= 3 GB on E:",
+  "H3_synthesis": "non-autoregressive; fixed single voice; each text segment synthesized independently",
+  "H4_watermark": "no output watermark",
+  "H5_transparency": "English word-level pronunciation readable before synthesis (lexicon or phonemes)",
+  "H6_maintained": "not retired or archived"
+ },
+ "candidates": {
+  "kokoro-82m-v1.0 (sherpa-onnx kokoro-multi-lang-v1_0)": "passes H1-H6; Apache-2.0 weights; training data stated as permissive/public-domain audio plus synthetic audio from closed providers (provenance caveat); lexicon-us-en.txt readable",
+  "piper en_US-lessac": "fails H1 (Blizzard 2013 licence not verified as permissive) and H6 (rhasspy/piper archived 2025-10-06; successor GPL-3.0)",
+  "piper en_US-libritts_r": "fails H1 (fine-tuned from lessac) and H6",
+  "piper en_US-ljspeech-high": "passes H1 (public domain data); fails H6; phonemes come from espeak-ng, the current source's own frontend",
+  "matcha-icefall-en_US-ljspeech": "passes H1-H6; espeak-ng phonemizer; single 24 h speaker",
+  "styletts2 LibriTTS": "fails H1 (listener disclosure condition on pre-trained models) and H2 (PyTorch)",
+  "f5-tts": "fails H1 (cc-by-nc-4.0)",
+  "xtts-v2": "fails H1 (Coqui Public Model License)",
+  "chatterbox": "fails H4 (Perth watermark) and H6 (retired)",
+  "kittentts-2": "fails H1 (Stellon Labs Community License not verified)"
+ },
+ "tie_break": "among candidates passing H1-H6, prefer a pronunciation frontend independent of espeak-ng rules (separates speech source from the current frontend), then the larger stated training set",
+ "selected": {
+  "model": "Kokoro-82M v1.0, sherpa-onnx package kokoro-multi-lang-v1_0",
+  "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+  "voice": "af_heart (sherpa-onnx speaker id 3), the only American English voice graded A in VOICES.md",
+  "reason": "only H1-H6 candidate with a lexicon frontend independent of espeak-ng; few hundred hours of training audio versus 24 h for Matcha LJSpeech"
+ },
+ "not_used_for_selection": "any synthesis or recognition outcome of any candidate"
+}

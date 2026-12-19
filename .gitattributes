@@ -1,0 +1,14 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+uv.lock text eol=lf
+# Preserve exact bytes hashed in Phase 02/02.5 receipts (CRLF on disk).
+configs/pins.json -text
+configs/windows-cp311.lock -text
+docs/ENGINEERING_RECEIPTS.md -text
+configs/answerslot-03b.json -text
+configs/speechsource-03c.json -text
+configs/contextreach-03d.json -text
+configs/phase04-04.json -text
+configs/phase05a-stage-a.json -text

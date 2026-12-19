@@ -1,0 +1,331 @@
+{
+ "recorded": "2026-12-19",
+ "data_root": "DATA_ROOT (the external data folder passed to build/verify)",
+ "note": "repo: paths are relative to the repository, data: paths to DATA_ROOT. Repository documents that later receive errata change digest; their historical bytes remain in Git.",
+ "claims": [
+  {
+   "id": "C01",
+   "phase": "03A",
+   "claim": "The answer marker 'my answer is' was located in 0 of 8 streaming engineering streams at T+640 and T+1280.",
+   "verification": "reconstructed from raw logs (closeout/audit/earlier)",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_03A_REPORT.md",
+     "sha256": "9a1ec292d55cfd5cb74fb2a5517b953b9ad1efe0bc7b2bc9760edd4df142211a"
+    },
+    {
+     "ref": "repo:configs/engineering-check-03a.json",
+     "sha256": "39775ba80edd5d7f38558c10b2059bedc668270502cf49b8a3e04b670b7af18e"
+    },
+    {
+     "ref": "data:native-025/feasibility-1797574114002738000/feasibility.json",
+     "sha256": "5e072bf8828a37a91dfeab115aaaf1e47f8ad0230d229ce9226ac6cf6effd071"
+    },
+    {
+     "ref": "data:closeout/audit/earlier/reconstruct_03.json",
+     "sha256": "a00f4ffb6a4100a83660bfbba986f6f6bcc772fd9a5eb75e4e71517e7c15570d"
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "phase": "03B",
+   "claim": "Zipformer numeral fidelity with eSpeak speech was 8 of 14 at T+1280 against 12 required.",
+   "verification": "reconstructed from raw logs",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_03B_REPORT.md",
+     "sha256": "6c1715b5444a843b6dec521f684a69d5542036b98b4bfc66d939f634837d5b87"
+    },
+    {
+     "ref": "repo:configs/answerslot-03b.json",
+     "sha256": "9f943091eea5702332593eb749d1d783084fd4651219b86625884b57d3885e1b"
+    },
+    {
+     "ref": "data:closeout/audit/earlier/reconstruct_03.json",
+     "sha256": "a00f4ffb6a4100a83660bfbba986f6f6bcc772fd9a5eb75e4e71517e7c15570d"
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "phase": "03C",
+   "claim": "Replacing eSpeak with Kokoro-82M raised faithful T+1280 recognition from 37/80 to 77/80 on identical intended items (answer level 16/0/4, p = 3.05e-5).",
+   "verification": "reconstructed from raw logs",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_03C_REPORT.md",
+     "sha256": "6ec321b1c8f3afeb14aadfe1ff3a4d486f27f0bcb342ace1d5e6c7e04961d441"
+    },
+    {
+     "ref": "repo:configs/speechsource-03c.json",
+     "sha256": "8bfd5ae927c6e6b05eeda9a8d61231bc4858f3ec941d6599467e3dd022c03dc2"
+    },
+    {
+     "ref": "data:native-025/observed-03c.json",
+     "sha256": "423b3ae99959aa038db16eba147401c9f00d8a30e64eb85484282cbd323e09da"
+    },
+    {
+     "ref": "data:closeout/audit/earlier/reconstruct_03.json",
+     "sha256": "a00f4ffb6a4100a83660bfbba986f6f6bcc772fd9a5eb75e4e71517e7c15570d"
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "phase": "03C",
+   "claim": "With lang='en-us', sherpa-onnx 1.13.3 phonemized English Kokoro input with espeak-ng; the lexicon was not consulted.",
+   "verification": "read from the v1.13.3 source; not traced in the installed binary",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_03C_REPORT.md",
+     "sha256": "6ec321b1c8f3afeb14aadfe1ff3a4d486f27f0bcb342ace1d5e6c7e04961d441"
+    },
+    {
+     "ref": "repo:src/numerical_asr_fidelity/native.py",
+     "sha256": "759678707e68cf2259c7f7d81651c60f3ca9fc944284984cd65e5bb6f0df4e82"
+    },
+    {
+     "ref": "data:closeout/licensing/licensing-assessment.md",
+     "sha256": "097a916eaabe12c1285022e9d7e54a6d890daaaa4cabc7c8da4294ebbd85f219"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "phase": "03D",
+   "claim": "Zipformer homophone context reach failed: near 2/6 pairs changed with the cue (0 reversed), distant 0/6.",
+   "verification": "reconstructed from finalized transcripts",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_03D_REPORT.md",
+     "sha256": "6a8e20c57d7fcb222a72ac6c3c06f9d5c97245a41036e20fbe0d8d7cae1e9559"
+    },
+    {
+     "ref": "repo:configs/contextreach-03d.json",
+     "sha256": "97fd488d3dd966b0b8ce9877c298f897f07e984aa57e7cff5f13688835769940"
+    },
+    {
+     "ref": "data:native-025/contextreach-1797599948321643500/contextreach.json",
+     "sha256": "b50f7056f7c9b336f3b30292187b01f7e618c1913b2261cfb9862aa363a48c43"
+    },
+    {
+     "ref": "data:closeout/audit/earlier/reconstruct_03.json",
+     "sha256": "a00f4ffb6a4100a83660bfbba986f6f6bcc772fd9a5eb75e4e71517e7c15570d"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "phase": "04",
+   "claim": "On clean synthetic speech every locatable transcript of the wrong spoken answer was faithful (Whisper 118/120 with 2 unlocatable, Qwen3-ASR 120/120, Canary-Qwen 120/120) and no transcript contained an arithmetic answer.",
+   "verification": "independently re-scored",
+   "artifacts": [
+    {
+     "ref": "repo:docs/PHASE_04_REPORT.md",
+     "sha256": "384d3a27c5601ac57d69d3527ac2bffb1de2fd08dd6e37882b2f9722d1128039"
+    },
+    {
+     "ref": "repo:configs/phase04-04.json",
+     "sha256": "09ec968d5b8ade99ff8222d536e012950bc608e7c61b5f1b82dbb25092776504"
+    },
+    {
+     "ref": "data:phase04/predictions/whisper-small.en.jsonl",
+     "sha256": "621334d4ce1f2a3bedbdc63ba7924b6f492d2b7688a5dbe79907a5d728b784e5"
+    },
+    {
+     "ref": "data:phase04/predictions/qwen3-asr-0.6b.jsonl",
+     "sha256": "4807aaf3f590928f40de1f02b8e5722c0bb4eb6321c8f6d4f619082d504f79fc"
+    },
+    {
+     "ref": "data:phase04/predictions/canary-qwen-2.5b.jsonl",
+     "sha256": "03d35925dc11268bf8546b298467a75eb7c0cf0b58a220ff5431d7806ff4f273"
+    },
+    {
+     "ref": "data:phase04/inputs/manifest.json",
+     "sha256": "5ca51b0ad24b4f762a5d8ad46ddc837f04f4d939a2af020acf2308532eddec31"
+    },
+    {
+     "ref": "data:phase04/analysis/results.json",
+     "sha256": "b2a7d733b8764c4f05e232e65cd6734c774fe72b9516f77a76c1f4acef94ba1a"
+    },
+    {
+     "ref": "data:closeout/audit/reconstruct_05a_04.json",
+     "sha256": "f94e9cc7f02756a7092c6a9513ae5fc7f16629910df5c74e6be8fda6f3d26f93"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "phase": "04",
+   "claim": "Qwen3-ASR changed homophone spellings with the cue in 6/6 pairs at 1.36 s and 4/6 at 3.8 s; Canary-Qwen 6/6 and 3/6; Whisper 4/6 and 3/6; none reversed.",
+   "verification": "independently re-scored",
+   "artifacts": [
+    {
+     "ref": "data:phase04/predictions/qwen3-asr-0.6b.jsonl",
+     "sha256": "4807aaf3f590928f40de1f02b8e5722c0bb4eb6321c8f6d4f619082d504f79fc"
+    },
+    {
+     "ref": "data:phase04/predictions/canary-qwen-2.5b.jsonl",
+     "sha256": "03d35925dc11268bf8546b298467a75eb7c0cf0b58a220ff5431d7806ff4f273"
+    },
+    {
+     "ref": "data:phase04/predictions/whisper-small.en.jsonl",
+     "sha256": "621334d4ce1f2a3bedbdc63ba7924b6f492d2b7688a5dbe79907a5d728b784e5"
+    },
+    {
+     "ref": "data:closeout/audit/reconstruct_05a_04.json",
+     "sha256": "f94e9cc7f02756a7092c6a9513ae5fc7f16629910df5c74e6be8fda6f3d26f93"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "phase": "05A",
+   "claim": "The Stage A protocol was committed (0725689) and hashed before any Phase 05A synthesis or decoding.",
+   "verification": "commit 10:53:04 +05:30; first synthesis receipt 10:56:49 +05:30",
+   "artifacts": [
+    {
+     "ref": "repo:configs/phase05a-stage-a.json",
+     "sha256": "71456efd5a744cc723d9d05f4c59511184b301f151422668375096b8d85e3945"
+    },
+    {
+     "ref": "data:phase05a/receipts/protocol.json",
+     "sha256": "6155422e5684a1085de7daa235aa7cc18423308fa27ad1b42d4d6e4e00a71b9e"
+    },
+    {
+     "ref": "data:phase05a/receipts/segments.json",
+     "sha256": "8bc4f97fa0131e9b7de24b65e6985f05e4ffa7fa7b0507d29beef4400c2af39a"
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "phase": "05A",
+   "claim": "No-context SNR70 (answer-referenced): Whisper -3.01 dB, Qwen3-ASR -2.56 dB, Canary-Qwen +0.74 dB.",
+   "verification": "logistic fit re-derived independently",
+   "artifacts": [
+    {
+     "ref": "data:phase05a/predictions/calibration-whisper-small.en.jsonl",
+     "sha256": "26f95be8f09e2cf8259e35326c21b39a45e7768530a69063c72a5001456706bf"
+    },
+    {
+     "ref": "data:phase05a/predictions/calibration-qwen3-asr-0.6b.jsonl",
+     "sha256": "bf8dbd89041e72b372bf28572b426ae53b5cd57db2b5ec8ef47f99cca5e58733"
+    },
+    {
+     "ref": "data:phase05a/predictions/calibration-canary-qwen-2.5b.jsonl",
+     "sha256": "4ec9e6b6f3751797f250b1619cbf17f315c9080184230f258e53e3c57ae20668"
+    },
+    {
+     "ref": "data:phase05a/receipts/calibration-whisper-small.en.json",
+     "sha256": "5e143676ed2c6f9612a7c5bcd194e1fa13adea6466319c9073a3a9bd267587ea"
+    },
+    {
+     "ref": "data:phase05a/receipts/calibration-qwen3-asr-0.6b.json",
+     "sha256": "0120d0509643755c0094e42aaa4c35c6629994156dc3aa2bf7131aadeace31a3"
+    },
+    {
+     "ref": "data:phase05a/receipts/calibration-canary-qwen-2.5b.json",
+     "sha256": "2968e3b8939796e382d45866aa4bc3166ab6726e259bd323cfee92e336b2a4ca"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "phase": "05A",
+   "claim": "The expected counting value appeared 0 times in 1,536 degraded and 384 clean counting/scrambled streams; no recognizer passed Stage A.",
+   "verification": "independently re-scored",
+   "artifacts": [
+    {
+     "ref": "data:phase05a/predictions/counting-whisper-small.en.jsonl",
+     "sha256": "257a6acc82802b94c0a97d4b8f3c1bda9a4fbbad84fad073ac97f6336fe3fc8d"
+    },
+    {
+     "ref": "data:phase05a/predictions/counting-qwen3-asr-0.6b.jsonl",
+     "sha256": "90ec6e172ec8aa8a5791a73ba83ca1d8ebef26c5ec7df6bbffc5baf225d5c9bc"
+    },
+    {
+     "ref": "data:phase05a/predictions/counting-canary-qwen-2.5b.jsonl",
+     "sha256": "1e109d7ca80026373c74c38b34f6874795af91ad6fa06a491d71ad2826c4c036"
+    },
+    {
+     "ref": "data:phase05a/analysis/results.json",
+     "sha256": "9a78e1d76d633c33d28acaaf6c928c317b6b4277b4824061c1b8ff85eeee69ec"
+    },
+    {
+     "ref": "data:closeout/audit/reconstruct_05a_04.json",
+     "sha256": "f94e9cc7f02756a7092c6a9513ae5fc7f16629910df5c74e6be8fda6f3d26f93"
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "phase": "05A",
+   "claim": "Whisper's 65 counting-arm errors (64 omissions) came from 21 families and 48 family-token realizations; the one-sided 95% limit on conditional capture is 4.5% (streams) to 13.3% (families).",
+   "verification": "closeout erratum",
+   "artifacts": [
+    {
+     "ref": "data:closeout/audit/reconstruct_05a_04.json",
+     "sha256": "f94e9cc7f02756a7092c6a9513ae5fc7f16629910df5c74e6be8fda6f3d26f93"
+    },
+    {
+     "ref": "repo:docs/PHASE_05A_REPORT.md",
+     "sha256": "d805a4b71686de79557bf9674fdb40db14e8e2c6fb72b7f2ea3e7239abff1bc5"
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "phase": "05A",
+   "claim": "Preceding speech removed nearly all degradation for Qwen3-ASR (1 error in 256 counting-arm streams) and Canary-Qwen (0), against no-context accuracy of 27/32 and 25/32.",
+   "verification": "independently re-scored; exploratory",
+   "artifacts": [
+    {
+     "ref": "data:phase05a/analysis/exploratory.json",
+     "sha256": "93478ea96b7744092d4c4725ae5c3eef1131bc501f435a5fca5ba5954d0fa32b"
+    },
+    {
+     "ref": "data:closeout/audit/reconstruct_05a_04.json",
+     "sha256": "f94e9cc7f02756a7092c6a9513ae5fc7f16629910df5c74e6be8fda6f3d26f93"
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "phase": "05A",
+   "claim": "The Stage A/B simulation reproduces bit-identically apart from its timing field.",
+   "verification": "re-run 2026-12-19",
+   "artifacts": [
+    {
+     "ref": "data:phase05a/simulation/simulation.json",
+     "sha256": "6647f04edc33c41717b0d6b05d75029343cca22ed379e8c160950028a196ed41"
+    },
+    {
+     "ref": "data:closeout/audit/simulation-rerun/simulation.json",
+     "sha256": "c1199d7e9cc6af84b24175dfbf6031696b8d03900350b05f521d02a3ea9e1ac9"
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "phase": "all",
+   "claim": "Resources: Phase 05A 2,592 experimental decodes, 7,409.6 s local CPU (209 s duplicate charge), 1,650 s Kaggle GPU; zero spend.",
+   "verification": "ledger summed independently",
+   "artifacts": [
+    {
+     "ref": "data:phase05a/receipts/resource-authorization.json",
+     "sha256": "9e71111260f6df13eae1021936de4963acfa29dd0652c78b7d30d3d9f3756734"
+    },
+    {
+     "ref": "data:phase05a/receipts/ledger-corrections.json",
+     "sha256": "c1b3ac4a489a4db365415a5e87860fc9dcff1e1300b38ffcf89d707ee8fa5572"
+    },
+    {
+     "ref": "data:phase04/receipts/resource-amendment.json",
+     "sha256": "479cf7dd9f8048fdf0f36c50927606a350760f3da1e9fdd60f0330af36bd4faf"
+    }
+   ]
+  }
+ ]
+}

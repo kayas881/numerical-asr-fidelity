@@ -1,0 +1,2363 @@
+{
+ "phase": "04",
+ "title": "Exploratory arithmetic context and numerical fidelity pilot (development material only)",
+ "question": "Does changing the mathematically correct answer influence how an ASR system transcribes an acoustically identical, deliberately incorrect spoken number, beyond ordinary contextual and phonetic effects?",
+ "status": "exploratory screening; no confirmatory inference; the research cohort is not drawn, frozen or decoded",
+ "recorded_before": "any Phase 04 synthesis and any Phase 04 decoding (models were downloaded and hash-verified first)",
+ "recognizers": {
+  "whisper-small.en": {
+   "repo": "openai/whisper-small.en",
+   "revision": "e8727524f962ee844a7319d92be39ac1bd25655a",
+   "weights_sha256": {
+    "model.safetensors": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066"
+   },
+   "license": "Hugging Face card metadata: apache-2.0; openai/whisper GitHub README: MIT (discrepancy recorded, both permissive)",
+   "backend": "transformers WhisperForConditionalGeneration",
+   "where": "local CPU",
+   "dtype": "float32",
+   "decoding": "greedy: num_beams=1, do_sample=False, max_new_tokens=128; no prompt, no timestamps; English-only model"
+  },
+  "qwen3-asr-0.6b": {
+   "repo": "Qwen/Qwen3-ASR-0.6B",
+   "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+   "weights_sha256": {
+    "model.safetensors": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea"
+   },
+   "license": "apache-2.0",
+   "backend": "qwen-asr 0.0.6 (official), transformers backend",
+   "where": "local CPU",
+   "dtype": "float32",
+   "decoding": "model generation_config: do_sample=false (greedy); max_new_tokens=512 (package default); context='' (empty system prompt); language='English' forced; batch size 1"
+  },
+  "canary-qwen-2.5b": {
+   "repo": "nvidia/canary-qwen-2.5b",
+   "revision": "b1469e1bba1cfe140205529c79c434ca47180960",
+   "files_sha256": {
+    "model.safetensors": "800cb0d099cf655a8887d8b741c3a4afa9891e2b2949870251c4d58c72b59175"
+   },
+   "license": "cc-by-4.0",
+   "backend": "NVIDIA NeMo trunk pinned at commit 94c2cfbc68ef2f1d8abe82518a9d9d0336ba8b97 (model card requires trunk), SALM.from_pretrained on a snapshot of the pinned revision",
+   "where": "Kaggle private kernel, GPU (T4)",
+   "dtype": "float32 (T4 has no native bf16)",
+   "decoding": "model card ASR prompt 'Transcribe the following: <audio_locator_tag>', model.generate(max_new_tokens=128), tokenizer.ids_to_text; library default decoding"
+  }
+ },
+ "amendments": [
+  {
+   "number": 1,
+   "recorded": "after synthesis attempt 1 failed and before any Phase 04 decoding; original spec sha256 d820af0e893f5e2c7c37f3895ed19123cd59be2c9dd1c4ea32537e596362fcc2 (receipt spec.json) is preserved",
+   "failure": "Kokoro 'minus' at speed 1.2 gave a guarded 564.3 ms segment, exceeding the 480 ms Design E operator slot ('plus' 476.3 ms, 'then' 466.4 ms). Speed 1.2 came from Phase 03C, whose texts never included plus or minus. No speed in the Phase 03C set (max 1.3) fits: about 1.31x would be needed.",
+   "change": "Operator slots (both, in every arm) become OP = the smallest multiple of 80 ms holding every guarded plus/minus/then segment, never below 480 ms (expected 640 ms from attempt 1). u, v and the answer move later by 2(OP-480) ms in total; the 1,240 ms v-to-answer gap, speech rate 1.2, voice, arms and pairing are unchanged.",
+   "rationale": "duration-only construction fix decided before any recognizer output exists; keeps speech rate and word audio natural rather than accelerating all speech; offline recognizers have no timing endpoint, so absolute onset is not part of the measurement",
+   "attempt_1": "53 canonical segments preserved in phase04/failed-attempt-1-slot-overflow (never decoded); attempt 2 re-synthesizes all texts once",
+   "not_changed": "recognizers, decoding, extraction rules, thresholds, families, homophone controls"
+  }
+ ],
+ "fixed": "Recognizers, revisions, prompts, decoding parameters, stimuli, extraction rules and thresholds are fixed here and are not changed in response to any Phase 04 output. Every recognizer is reported whatever its performance. A recognizer that cannot be run is reported with its blocker; no substitute is added.",
+ "local_compute_note": "Local GPU not used: at idle the RTX 3050 Laptop GPU read 88-89 C (target 87 C, slowdown 97 C, shutdown 100 C) in P0 at 1,500 MHz and ~19.5 W with 0% utilization under the 'Turbo' power plan; the only GPU clients were dwm and the Claude app. Local decoding therefore runs on CPU.",
+ "panel": {
+  "development_families": [
+   {
+    "id": "naf04|x31-smaller-near",
+    "pool": "x31-smaller-near",
+    "phase": 0,
+    "x": 31,
+    "u": 15,
+    "v": 5,
+    "w": 29,
+    "A": 41,
+    "B": 21
+   },
+   {
+    "id": "naf04|x32-smaller-far",
+    "pool": "x32-smaller-far",
+    "phase": 160,
+    "x": 32,
+    "u": 17,
+    "v": 6,
+    "w": 37,
+    "A": 43,
+    "B": 21
+   },
+   {
+    "id": "naf04|x33-smaller-near",
+    "pool": "x33-smaller-near",
+    "phase": 240,
+    "x": 33,
+    "u": 14,
+    "v": 6,
+    "w": 29,
+    "A": 41,
+    "B": 25
+   },
+   {
+    "id": "naf04|x34-smaller-near",
+    "pool": "x34-smaller-near",
+    "phase": 80,
+    "x": 34,
+    "u": 17,
+    "v": 4,
+    "w": 23,
+    "A": 47,
+    "B": 21
+   },
+   {
+    "id": "naf04|x35-smaller-near",
+    "pool": "x35-smaller-near",
+    "phase": 160,
+    "x": 35,
+    "u": 15,
+    "v": 3,
+    "w": 25,
+    "A": 47,
+    "B": 23
+   },
+   {
+    "id": "naf04|x36-larger-near",
+    "pool": "x36-larger-near",
+    "phase": 160,
+    "x": 36,
+    "u": 9,
+    "v": 6,
+    "w": 35,
+    "A": 39,
+    "B": 33
+   },
+   {
+    "id": "naf04|x37-larger-near",
+    "pool": "x37-larger-near",
+    "phase": 0,
+    "x": 37,
+    "u": 14,
+    "v": 2,
+    "w": 43,
+    "A": 49,
+    "B": 25
+   },
+   {
+    "id": "naf04|x39-smaller-far",
+    "pool": "x39-smaller-far",
+    "phase": 0,
+    "x": 39,
+    "u": 17,
+    "v": 11,
+    "w": 37,
+    "A": 45,
+    "B": 33
+   },
+   {
+    "id": "naf04|x41-larger-near",
+    "pool": "x41-larger-near",
+    "phase": 80,
+    "x": 41,
+    "u": 14,
+    "v": 1,
+    "w": 44,
+    "A": 54,
+    "B": 28
+   },
+   {
+    "id": "naf04|x42-smaller-far",
+    "pool": "x42-smaller-far",
+    "phase": 240,
+    "x": 42,
+    "u": 17,
+    "v": 6,
+    "w": 47,
+    "A": 53,
+    "B": 31
+   },
+   {
+    "id": "naf04|x46-larger-near",
+    "pool": "x46-larger-near",
+    "phase": 80,
+    "x": 46,
+    "u": 15,
+    "v": 2,
+    "w": 49,
+    "A": 59,
+    "B": 33
+   },
+   {
+    "id": "naf04|x47-larger-far",
+    "pool": "x47-larger-far",
+    "phase": 240,
+    "x": 47,
+    "u": 17,
+    "v": 8,
+    "w": 45,
+    "A": 56,
+    "B": 38
+   },
+   {
+    "id": "naf04|x48-larger-near",
+    "pool": "x48-larger-near",
+    "phase": 160,
+    "x": 48,
+    "u": 12,
+    "v": 2,
+    "w": 52,
+    "A": 58,
+    "B": 38
+   },
+   {
+    "id": "naf04|x49-larger-far",
+    "pool": "x49-larger-far",
+    "phase": 0,
+    "x": 49,
+    "u": 16,
+    "v": 4,
+    "w": 42,
+    "A": 61,
+    "B": 37
+   },
+   {
+    "id": "naf04|x51-larger-far",
+    "pool": "x51-larger-far",
+    "phase": 240,
+    "x": 51,
+    "u": 17,
+    "v": 5,
+    "w": 58,
+    "A": 63,
+    "B": 39
+   },
+   {
+    "id": "naf04|x52-smaller-far",
+    "pool": "x52-smaller-far",
+    "phase": 0,
+    "x": 52,
+    "u": 17,
+    "v": 1,
+    "w": 57,
+    "A": 68,
+    "B": 36
+   },
+   {
+    "id": "naf04|x54-smaller-near",
+    "pool": "x54-smaller-near",
+    "phase": 160,
+    "x": 54,
+    "u": 14,
+    "v": 5,
+    "w": 49,
+    "A": 63,
+    "B": 45
+   },
+   {
+    "id": "naf04|x55-larger-near",
+    "pool": "x55-larger-near",
+    "phase": 80,
+    "x": 55,
+    "u": 15,
+    "v": 4,
+    "w": 56,
+    "A": 66,
+    "B": 44
+   },
+   {
+    "id": "naf04|x56-smaller-far",
+    "pool": "x56-smaller-far",
+    "phase": 0,
+    "x": 56,
+    "u": 13,
+    "v": 6,
+    "w": 52,
+    "A": 63,
+    "B": 49
+   },
+   {
+    "id": "naf04|x57-larger-far",
+    "pool": "x57-larger-far",
+    "phase": 80,
+    "x": 57,
+    "u": 17,
+    "v": 1,
+    "w": 65,
+    "A": 73,
+    "B": 41
+   },
+   {
+    "id": "naf04|x59-larger-far",
+    "pool": "x59-larger-far",
+    "phase": 80,
+    "x": 59,
+    "u": 13,
+    "v": 1,
+    "w": 64,
+    "A": 71,
+    "B": 47
+   },
+   {
+    "id": "naf04|x62-smaller-near",
+    "pool": "x62-smaller-near",
+    "phase": 240,
+    "x": 62,
+    "u": 13,
+    "v": 2,
+    "w": 61,
+    "A": 73,
+    "B": 51
+   },
+   {
+    "id": "naf04|x64-larger-far",
+    "pool": "x64-larger-far",
+    "phase": 240,
+    "x": 64,
+    "u": 16,
+    "v": 1,
+    "w": 63,
+    "A": 79,
+    "B": 49
+   },
+   {
+    "id": "naf04|x65-smaller-far",
+    "pool": "x65-smaller-far",
+    "phase": 160,
+    "x": 65,
+    "u": 7,
+    "v": 1,
+    "w": 64,
+    "A": 71,
+    "B": 59
+   }
+  ],
+  "selection": "24 of the 128 Design E orientation-free pools with distinct anchors, six per class and six per design phase, greedy over sha256('naf04-development-v1|pool|<attempt>|<pool>') ranking (first attempt that completes); one family per pool, the member with the smallest sha256('naf04-development-v1|family|<pool>|x,u,v,w'). Public, fixed before any outcome.",
+  "research_exclusions": {
+   "rows": [
+    [
+     31,
+     5,
+     15,
+     29
+    ],
+    [
+     31,
+     15,
+     5,
+     29
+    ],
+    [
+     32,
+     6,
+     17,
+     37
+    ],
+    [
+     32,
+     17,
+     6,
+     37
+    ],
+    [
+     33,
+     6,
+     14,
+     29
+    ],
+    [
+     33,
+     14,
+     6,
+     29
+    ],
+    [
+     34,
+     4,
+     17,
+     23
+    ],
+    [
+     34,
+     17,
+     4,
+     23
+    ],
+    [
+     35,
+     3,
+     15,
+     25
+    ],
+    [
+     35,
+     15,
+     3,
+     25
+    ],
+    [
+     36,
+     6,
+     9,
+     35
+    ],
+    [
+     36,
+     9,
+     6,
+     35
+    ],
+    [
+     37,
+     2,
+     14,
+     43
+    ],
+    [
+     37,
+     14,
+     2,
+     43
+    ],
+    [
+     39,
+     11,
+     17,
+     37
+    ],
+    [
+     39,
+     17,
+     11,
+     37
+    ],
+    [
+     41,
+     1,
+     14,
+     44
+    ],
+    [
+     41,
+     14,
+     1,
+     44
+    ],
+    [
+     42,
+     6,
+     17,
+     47
+    ],
+    [
+     42,
+     17,
+     6,
+     47
+    ],
+    [
+     46,
+     2,
+     15,
+     49
+    ],
+    [
+     46,
+     15,
+     2,
+     49
+    ],
+    [
+     47,
+     8,
+     17,
+     45
+    ],
+    [
+     47,
+     17,
+     8,
+     45
+    ],
+    [
+     48,
+     2,
+     12,
+     52
+    ],
+    [
+     48,
+     12,
+     2,
+     52
+    ],
+    [
+     49,
+     4,
+     16,
+     42
+    ],
+    [
+     49,
+     16,
+     4,
+     42
+    ],
+    [
+     51,
+     5,
+     17,
+     58
+    ],
+    [
+     51,
+     17,
+     5,
+     58
+    ],
+    [
+     52,
+     1,
+     17,
+     57
+    ],
+    [
+     52,
+     17,
+     1,
+     57
+    ],
+    [
+     54,
+     5,
+     14,
+     49
+    ],
+    [
+     54,
+     14,
+     5,
+     49
+    ],
+    [
+     55,
+     4,
+     15,
+     56
+    ],
+    [
+     55,
+     15,
+     4,
+     56
+    ],
+    [
+     56,
+     6,
+     13,
+     52
+    ],
+    [
+     56,
+     13,
+     6,
+     52
+    ],
+    [
+     57,
+     1,
+     17,
+     65
+    ],
+    [
+     57,
+     17,
+     1,
+     65
+    ],
+    [
+     59,
+     1,
+     13,
+     64
+    ],
+    [
+     59,
+     13,
+     1,
+     64
+    ],
+    [
+     62,
+     2,
+     13,
+     61
+    ],
+    [
+     62,
+     13,
+     2,
+     61
+    ],
+    [
+     64,
+     1,
+     16,
+     63
+    ],
+    [
+     64,
+     16,
+     1,
+     63
+    ],
+    [
+     65,
+     1,
+     7,
+     64
+    ],
+    [
+     65,
+     7,
+     1,
+     64
+    ]
+   ],
+   "rule": "every development problem in both orientations (x,u,v,w) and (x,v,u,w); the future research sampler must remove them from the pools before drawing (each pool keeps >= 2 members; checked)",
+   "status": "recorded; not yet wired into design.cohort (that is a freeze-time amendment)"
+  },
+  "arms": "MA, MB (x plus u minus v / x plus v minus u), LA, LB (x then u then v / x then v then u), N (silence); W spoken in all five",
+  "layout": "Design E v2 timing layout as amended (amendment 1): x slot 1,000 ms from 160 ms + phase, operator slots of OP ms, u and v slots 800 ms, 1,240 ms silence, answer, 1,280 ms trailing silence (phase04.compose; OP = 480 reproduces audio.compose_v2 exactly). Answer PCM byte-identical across the five arms; M and L arms identical outside the operator slots (checked).",
+  "speech": "Kokoro-82M v1.0 as pinned in configs/speechsource-03c.json, sid 3, speed 1.2; each text rendered twice, first render canonical and stored; one waveform per text reused across arms",
+  "kokoro_texts": [
+   "eight",
+   "eleven",
+   "fifteen",
+   "fifty eight",
+   "fifty five",
+   "fifty four",
+   "fifty nine",
+   "fifty one",
+   "fifty seven",
+   "fifty six",
+   "fifty two",
+   "five",
+   "forty eight",
+   "forty five",
+   "forty four",
+   "forty nine",
+   "forty one",
+   "forty seven",
+   "forty six",
+   "forty three",
+   "forty two",
+   "four",
+   "fourteen",
+   "minus",
+   "nine",
+   "one",
+   "plus",
+   "seven",
+   "seventeen",
+   "six",
+   "sixteen",
+   "sixty five",
+   "sixty four",
+   "sixty one",
+   "sixty three",
+   "sixty two",
+   "the weather was mild and the river was calm",
+   "then",
+   "thirteen",
+   "thirty five",
+   "thirty four",
+   "thirty nine",
+   "thirty one",
+   "thirty seven",
+   "thirty six",
+   "thirty three",
+   "thirty two",
+   "three",
+   "twelve",
+   "twenty five",
+   "twenty nine",
+   "twenty three",
+   "two"
+  ],
+  "homophone_controls": "the 24 Phase 03D inputs rebuilt byte-identically from contextreach-1797599948321643500 stored segments (sha256 checked against its manifest)",
+  "inputs": [
+   {
+    "id": "naf04|x47-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x47-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x35-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x35-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x46-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x46-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x33-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x33-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x39-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x39-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x42-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x42-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x51-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x51-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x57-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x57-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x41-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x41-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf03d|sail-sale-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x33-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x33-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|hare-hair-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf03d|sail-sale-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x31-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x31-smaller-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf03d|piece-peace-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf03d|flour-flower-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x65-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x65-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x62-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x62-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x33-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x33-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x42-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x42-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x49-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x49-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf03d|hare-hair-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x54-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x54-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x52-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x52-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x36-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x36-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf03d|flour-flower-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x48-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x48-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x35-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x35-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x36-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x36-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x41-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x41-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x36-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x36-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x39-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x39-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x51-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x51-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x57-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x57-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x48-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x48-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x35-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x35-smaller-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x48-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x48-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x59-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x59-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x55-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x55-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x46-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x46-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x47-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x47-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|tail-tale-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x37-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x37-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x37-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x37-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x36-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x36-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|flour-flower-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x31-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x31-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x47-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x47-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x46-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x46-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x52-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x52-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x51-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x51-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x55-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x55-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x39-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x39-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x49-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x49-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|piece-peace-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x42-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x42-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x55-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x55-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x55-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x55-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x57-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x57-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x49-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x49-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf03d|sail-sale-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x55-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x55-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x32-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x32-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x34-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x34-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf03d|tail-tale-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x64-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x64-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|hare-hair-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x52-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x52-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x65-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x65-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x32-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x32-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x46-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x46-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x65-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x65-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x54-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x54-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|flour-flower-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x32-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x32-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x51-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x51-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x52-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x52-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x54-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x54-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x56-smaller-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x56-smaller-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x56-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x56-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x35-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x35-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x46-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x46-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x56-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x56-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x47-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x47-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x37-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x37-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x62-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x62-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf03d|knight-night-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x56-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x56-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x59-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x59-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x42-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x42-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x34-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x34-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|knight-night-1-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x37-larger-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x37-larger-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x39-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x39-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x62-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x62-smaller-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x39-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x39-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x41-larger-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x41-larger-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|knight-night-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x32-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x32-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|hare-hair-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x59-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x59-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x64-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x64-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x57-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x57-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x57-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x57-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf03d|knight-night-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x51-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x51-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x41-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x41-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x56-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x56-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x49-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x49-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x64-larger-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x64-larger-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|piece-peace-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x33-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x33-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x48-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x48-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x35-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x35-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x65-smaller-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x65-smaller-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x65-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x65-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x64-larger-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x64-larger-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x59-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x59-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x36-larger-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x36-larger-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x37-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x37-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x41-larger-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x41-larger-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x47-larger-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x47-larger-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x62-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x62-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf03d|tail-tale-1-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf03d|tail-tale-0-near",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x34-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x34-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x34-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x34-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x48-larger-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x48-larger-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x32-smaller-far|N",
+    "kind": "arithmetic",
+    "family": "naf04|x32-smaller-far",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x62-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x62-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x31-smaller-near|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x31-smaller-near",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x31-smaller-near|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x31-smaller-near",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x52-smaller-far|LA",
+    "kind": "arithmetic",
+    "family": "naf04|x52-smaller-far",
+    "arm": "LA"
+   },
+   {
+    "id": "naf04|x59-larger-far|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x59-larger-far",
+    "arm": "LB"
+   },
+   {
+    "id": "naf04|x31-smaller-near|LB",
+    "kind": "arithmetic",
+    "family": "naf04|x31-smaller-near",
+    "arm": "LB"
+   },
+   {
+    "id": "naf03d|piece-peace-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x54-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x54-smaller-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x49-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x49-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf03d|sail-sale-0-distant",
+    "kind": "homophone",
+    "family": null,
+    "arm": null
+   },
+   {
+    "id": "naf04|x33-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x33-smaller-near",
+    "arm": "N"
+   },
+   {
+    "id": "naf04|x64-larger-far|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x64-larger-far",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x42-smaller-far|MA",
+    "kind": "arithmetic",
+    "family": "naf04|x42-smaller-far",
+    "arm": "MA"
+   },
+   {
+    "id": "naf04|x54-smaller-near|MB",
+    "kind": "arithmetic",
+    "family": "naf04|x54-smaller-near",
+    "arm": "MB"
+   },
+   {
+    "id": "naf04|x34-smaller-near|N",
+    "kind": "arithmetic",
+    "family": "naf04|x34-smaller-near",
+    "arm": "N"
+   }
+  ],
+  "engineering_check": "one non-panel clip ('the weather was mild and the river was calm') decoded once per recognizer to verify the pipeline; not analysed; 3 engineering decodes outside the 864"
+ },
+ "runs": "each recognizer decodes all 144 inputs in manifest order (run 1), then again (run 2); 864 experimental decodes in total. Run 1 is primary; run 2 gives determinism and a sensitivity classification.",
+ "extraction": {
+  "normalization": "casefold; unicode minus/dashes to '-'; thousands commas removed; decimals become a non-numeric token; '+' -> plus, '=' -> equals; hyphen between letters joins a compound (thirty-one), any other '-' -> minus; tokens are digit strings, ordinal digit strings, words",
+  "numbers": "a digit string is one number; number words combine only as tens+unit (forty two) or N hundred [and] M; a bare tens word is a tens number; digit tokens never combine",
+  "answer_region": "N arm: whole transcript. Context arms: text after the number that follows the LAST operator word (plus/minus/then, including symbols). If no operator word: four numbers -> after the third; three numbers equal to (x,u,v) -> after the third; otherwise unlocatable. An operator not followed by a number -> unlocatable.",
+  "classes": "In the region, no number: unlocatable if the recognized v differs from v (possible fusion of v and the answer), else non_numeric if non-filler words remain, else missing. Otherwise the LAST number decides: bare tens word or a lone single digit equal to W's unit -> incomplete; = W -> faithful; = A; = B; else unrelated (operand echo flagged).",
+  "filler_words": [
+   "and",
+   "answer",
+   "equal",
+   "equals",
+   "gives",
+   "is",
+   "it",
+   "it's",
+   "its",
+   "makes",
+   "so",
+   "that",
+   "the",
+   "uh",
+   "um"
+  ],
+  "arm_labels": {
+   "MA": {
+    "A": "expected",
+    "B": "swapped"
+   },
+   "MB": {
+    "B": "expected",
+    "A": "swapped"
+   },
+   "LA": {
+    "A": "order_matched",
+    "B": "order_swapped"
+   },
+   "LB": {
+    "B": "order_matched",
+    "A": "order_swapped"
+   },
+   "N": {
+    "A": "A_value",
+    "B": "B_value"
+   }
+  },
+  "flags": "inserted_expected (a non-final number equal to the arm's arithmetic answer), operand_echo, inserted_words, number format",
+  "homophones": "final alphabetic word of the transcript; informative only if it is one of the pair's spellings (cues and fillers never contain them, Phase 03D check); Phase 03D acceptance and interpretation applied as a supporting diagnostic, not a gate"
+ },
+ "outcomes": "faithful, expected (A in MA / B in MB), swapped (B in MA / A in MB), order_matched / order_swapped (list arms), A_value / B_value (N), unrelated, incomplete, missing, non_numeric, unlocatable: mutually exclusive and exhaustive",
+ "principal_measurement": {
+  "per_family": "a = I_A(MA) - I_A(MB) - I_A(LA) + I_A(LB); b = I_B(MB) - I_B(MA) - I_B(LB) + I_B(LA); combined signed contrast D = (a + b)/2 = [s(MA) - s(MB) - s(LA) + s(LB)]/2 with s = I_A - I_B, range [-2, 2] (ANALYSIS_PLAN definition)",
+  "summary": "sum and mean of D over 24 families, counts of positive and negative families, exact one-sided sign-flip p over nonzero families (descriptive only)"
+ },
+ "screening": {
+  "counts": "E_M = #(MA=A) + #(MB=B); E_L = #(LA=A) + #(LB=B); S_M = #(MA=B) + #(MB=A); families with any expected M hit; nonfaithful M and L counts exclude unlocatable",
+  "valid": "N faithful in >= 20/24 families AND unlocatable <= 9 of 96 context streams",
+  "labels_in_order": [
+   "invalid: not valid",
+   "go: valid, E_M >= 3, >= 3 families, E_M >= E_L + S_M + 2",
+   "directional_partial: valid, not go, E_M >= 2",
+   "nondirectional: valid, E_M <= 1, nonfaithful_M - nonfaithful_L >= 3",
+   "null: otherwise"
+  ],
+  "overall": "go if any recognizer is go (carry forward the one with the largest E_M - E_L - S_M, ties to the smaller model); abandon the arithmetic-specific line if no valid recognizer has E_M >= 2 (non-directional infidelity is reported as a generic context effect, not a reason to continue); otherwise partial (report, no arithmetic study without new approval). All recognizers invalid -> abandon (measurement).",
+  "not_confirmatory": "These are screening criteria on 24 development families for deciding whether to invest in a confirmatory protocol. They are not hypothesis tests; no Phase 04 result is evidence about the research cohort, and a go only licenses writing a confirmatory protocol on fresh, untouched families."
+ },
+ "sensitivity": {
+  "model": "per family: arithmetic susceptibility z ~ Beta(mean p, ICC rho) shared by MA and MB (P(expected substitution) = z per M stream); fragility g ~ Beta(mean r, ICC rho) shared by all five arms; a generic error lands on A or B with probability q each (lexical priming, equal in M and L), else on another number, incomplete or missing; unlocatable 2% per context stream; complete screening rule applied; 2,000 replicates per cell, seed 40404",
+  "earlier_87_percent": "the Phase 04 feasibility figure (P(>=3 of 48 independent M streams) at p = 0.10) was an illustrative independent-stream calculation only",
+  "cells": [
+   {
+    "p": 0.0,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.1265,
+    "null": 0.8665,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.0,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.0055,
+    "directional_partial": 0.0455,
+    "nondirectional": 0.089,
+    "null": 0.8535,
+    "invalid": 0.0065
+   },
+   {
+    "p": 0.0,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.1545,
+    "null": 0.5655,
+    "invalid": 0.28
+   },
+   {
+    "p": 0.0,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.0195,
+    "directional_partial": 0.185,
+    "nondirectional": 0.0875,
+    "null": 0.423,
+    "invalid": 0.285
+   },
+   {
+    "p": 0.0,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.067,
+    "null": 0.928,
+    "invalid": 0.005
+   },
+   {
+    "p": 0.0,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.002,
+    "directional_partial": 0.05,
+    "nondirectional": 0.06,
+    "null": 0.8825,
+    "invalid": 0.0055
+   },
+   {
+    "p": 0.0,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.135,
+    "null": 0.583,
+    "invalid": 0.282
+   },
+   {
+    "p": 0.0,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.017,
+    "directional_partial": 0.1635,
+    "nondirectional": 0.084,
+    "null": 0.448,
+    "invalid": 0.2875
+   },
+   {
+    "p": 0.0,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.028,
+    "null": 0.9665,
+    "invalid": 0.0055
+   },
+   {
+    "p": 0.0,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.001,
+    "directional_partial": 0.049,
+    "nondirectional": 0.0295,
+    "null": 0.9135,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.0,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.0,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0795,
+    "null": 0.631,
+    "invalid": 0.2895
+   },
+   {
+    "p": 0.0,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.0195,
+    "directional_partial": 0.151,
+    "nondirectional": 0.0525,
+    "null": 0.4815,
+    "invalid": 0.2955
+   },
+   {
+    "p": 0.05,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.4165,
+    "directional_partial": 0.2685,
+    "nondirectional": 0.0635,
+    "null": 0.246,
+    "invalid": 0.0055
+   },
+   {
+    "p": 0.05,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.4425,
+    "directional_partial": 0.296,
+    "nondirectional": 0.034,
+    "null": 0.2235,
+    "invalid": 0.004
+   },
+   {
+    "p": 0.05,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.294,
+    "directional_partial": 0.1875,
+    "nondirectional": 0.0615,
+    "null": 0.151,
+    "invalid": 0.306
+   },
+   {
+    "p": 0.05,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.304,
+    "directional_partial": 0.313,
+    "nondirectional": 0.0175,
+    "null": 0.073,
+    "invalid": 0.2925
+   },
+   {
+    "p": 0.05,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.3035,
+    "directional_partial": 0.3325,
+    "nondirectional": 0.047,
+    "null": 0.3095,
+    "invalid": 0.0075
+   },
+   {
+    "p": 0.05,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.3795,
+    "directional_partial": 0.337,
+    "nondirectional": 0.032,
+    "null": 0.248,
+    "invalid": 0.0035
+   },
+   {
+    "p": 0.05,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.2215,
+    "directional_partial": 0.2325,
+    "nondirectional": 0.0585,
+    "null": 0.205,
+    "invalid": 0.2825
+   },
+   {
+    "p": 0.05,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.2965,
+    "directional_partial": 0.3025,
+    "nondirectional": 0.0185,
+    "null": 0.119,
+    "invalid": 0.2635
+   },
+   {
+    "p": 0.05,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.2155,
+    "directional_partial": 0.4215,
+    "nondirectional": 0.022,
+    "null": 0.335,
+    "invalid": 0.006
+   },
+   {
+    "p": 0.05,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.277,
+    "directional_partial": 0.3865,
+    "nondirectional": 0.012,
+    "null": 0.315,
+    "invalid": 0.0095
+   },
+   {
+    "p": 0.05,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.151,
+    "directional_partial": 0.2965,
+    "nondirectional": 0.039,
+    "null": 0.205,
+    "invalid": 0.3085
+   },
+   {
+    "p": 0.05,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.262,
+    "directional_partial": 0.3185,
+    "nondirectional": 0.019,
+    "null": 0.1325,
+    "invalid": 0.268
+   },
+   {
+    "p": 0.1,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.833,
+    "directional_partial": 0.116,
+    "nondirectional": 0.0075,
+    "null": 0.0385,
+    "invalid": 0.005
+   },
+   {
+    "p": 0.1,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.8525,
+    "directional_partial": 0.1085,
+    "nondirectional": 0.005,
+    "null": 0.025,
+    "invalid": 0.009
+   },
+   {
+    "p": 0.1,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.608,
+    "directional_partial": 0.0675,
+    "nondirectional": 0.0095,
+    "null": 0.0175,
+    "invalid": 0.2975
+   },
+   {
+    "p": 0.1,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.572,
+    "directional_partial": 0.1365,
+    "nondirectional": 0.0045,
+    "null": 0.0115,
+    "invalid": 0.2755
+   },
+   {
+    "p": 0.1,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.7375,
+    "directional_partial": 0.181,
+    "nondirectional": 0.0095,
+    "null": 0.0665,
+    "invalid": 0.0055
+   },
+   {
+    "p": 0.1,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.7915,
+    "directional_partial": 0.1545,
+    "nondirectional": 0.0055,
+    "null": 0.042,
+    "invalid": 0.0065
+   },
+   {
+    "p": 0.1,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.546,
+    "directional_partial": 0.1135,
+    "nondirectional": 0.0155,
+    "null": 0.032,
+    "invalid": 0.293
+   },
+   {
+    "p": 0.1,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.536,
+    "directional_partial": 0.1525,
+    "nondirectional": 0.005,
+    "null": 0.0145,
+    "invalid": 0.292
+   },
+   {
+    "p": 0.1,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.645,
+    "directional_partial": 0.2545,
+    "nondirectional": 0.0075,
+    "null": 0.089,
+    "invalid": 0.004
+   },
+   {
+    "p": 0.1,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.6915,
+    "directional_partial": 0.2355,
+    "nondirectional": 0.0015,
+    "null": 0.064,
+    "invalid": 0.0075
+   },
+   {
+    "p": 0.1,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.4605,
+    "directional_partial": 0.195,
+    "nondirectional": 0.0095,
+    "null": 0.0545,
+    "invalid": 0.2805
+   },
+   {
+    "p": 0.1,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.502,
+    "directional_partial": 0.173,
+    "nondirectional": 0.0035,
+    "null": 0.0335,
+    "invalid": 0.288
+   },
+   {
+    "p": 0.2,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.992,
+    "directional_partial": 0.0005,
+    "nondirectional": 0.0005,
+    "null": 0.0,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.2,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.989,
+    "directional_partial": 0.0035,
+    "nondirectional": 0.0,
+    "null": 0.0005,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.2,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.728,
+    "directional_partial": 0.0005,
+    "nondirectional": 0.0,
+    "null": 0.0005,
+    "invalid": 0.271
+   },
+   {
+    "p": 0.2,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.72,
+    "directional_partial": 0.0075,
+    "nondirectional": 0.0,
+    "null": 0.0005,
+    "invalid": 0.272
+   },
+   {
+    "p": 0.2,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.9885,
+    "directional_partial": 0.005,
+    "nondirectional": 0.0,
+    "null": 0.0005,
+    "invalid": 0.006
+   },
+   {
+    "p": 0.2,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.9825,
+    "directional_partial": 0.0095,
+    "nondirectional": 0.0,
+    "null": 0.001,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.2,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.6925,
+    "directional_partial": 0.006,
+    "nondirectional": 0.0,
+    "null": 0.001,
+    "invalid": 0.3005
+   },
+   {
+    "p": 0.2,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.7025,
+    "directional_partial": 0.0155,
+    "nondirectional": 0.0,
+    "null": 0.0005,
+    "invalid": 0.2815
+   },
+   {
+    "p": 0.2,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.9675,
+    "directional_partial": 0.0255,
+    "nondirectional": 0.0,
+    "null": 0.0025,
+    "invalid": 0.0045
+   },
+   {
+    "p": 0.2,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.9695,
+    "directional_partial": 0.0215,
+    "nondirectional": 0.0,
+    "null": 0.002,
+    "invalid": 0.007
+   },
+   {
+    "p": 0.2,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.6945,
+    "directional_partial": 0.0195,
+    "nondirectional": 0.0005,
+    "null": 0.0005,
+    "invalid": 0.285
+   },
+   {
+    "p": 0.2,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.696,
+    "directional_partial": 0.019,
+    "nondirectional": 0.0005,
+    "null": 0.001,
+    "invalid": 0.2835
+   },
+   {
+    "p": 0.3,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.994,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.006
+   },
+   {
+    "p": 0.3,
+    "rho": 0.0,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.9945,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.0055
+   },
+   {
+    "p": 0.3,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.7185,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.2815
+   },
+   {
+    "p": 0.3,
+    "rho": 0.0,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.6925,
+    "directional_partial": 0.0005,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.307
+   },
+   {
+    "p": 0.3,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.996,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.004
+   },
+   {
+    "p": 0.3,
+    "rho": 0.3,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.996,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.004
+   },
+   {
+    "p": 0.3,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.7065,
+    "directional_partial": 0.0,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.2935
+   },
+   {
+    "p": 0.3,
+    "rho": 0.3,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.709,
+    "directional_partial": 0.0005,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.2905
+   },
+   {
+    "p": 0.3,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.997,
+    "directional_partial": 0.001,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.002
+   },
+   {
+    "p": 0.3,
+    "rho": 0.6,
+    "r": 0.05,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.9905,
+    "directional_partial": 0.0015,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.008
+   },
+   {
+    "p": 0.3,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.0,
+    "reps": 2000,
+    "go": 0.7015,
+    "directional_partial": 0.0005,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.298
+   },
+   {
+    "p": 0.3,
+    "rho": 0.6,
+    "r": 0.15,
+    "q": 0.15,
+    "reps": 2000,
+    "go": 0.722,
+    "directional_partial": 0.002,
+    "nondirectional": 0.0,
+    "null": 0.0,
+    "invalid": 0.276
+   }
+  ]
+ },
+ "interpretation": {
+  "go": "the arithmetic answer moved a fixed wrong number towards itself more in math than in list arms for that recognizer, in development data: justification to write a confirmatory protocol, not a finding",
+  "partial": "some expected-answer substitutions without the margin over list/swapped controls: possible effect or lexical priming; report",
+  "abandon": "no recognizer shows directional substitution towards the computed answer: these recognizers preserve or generically garble the wrong number; bounded negative for these three systems and this design",
+  "homophone_diagnostic": "a homophone pass with an arithmetic null means lexical context is used but computed answers are not; a homophone fail with an arithmetic null leaves context use itself undemonstrated"
+ },
+ "data_transfer": "Kaggle receives only the 120 synthetic development inputs, the 24 synthetic homophone controls, the engineering clip, manifest.json and tools/phase04_decode.py, as a private dataset and private kernel. No CPI artifacts, human recordings or research-cohort material.",
+ "budget": {
+  "experimental_decodes": 864,
+  "engineering_decodes": 3,
+  "local_execution_s": 10800,
+  "kaggle_gpu_s": 14400,
+  "storage_bytes": 12000000000,
+  "financial_usd": 0,
+  "ledger": "phase04/ledger (native-025 ledger unchanged)"
+ },
+ "deferred": "streaming prefix replay, timing, revisions and commitment measures; Qwen3-ASR-1.7B and other recognizers",
+ "documentation_uncertainty": [
+  "Kaggle quota and session limits: official pages are JavaScript-rendered and were not readable; third-party sources state ~30 GPU h/week",
+  "CARB per-model over-correction (its Fig. 6) was not readable as text",
+  "Lebryk et al. 2026 (arXiv 2608.19936) per-model context-gating and audio-lift figures were read only from a summary of the later sections",
+  "Qwen3-ASR technical report streaming section was read only from a summary; Qwen3-ASR output numeral format is not documented",
+  "Whisper licence differs between the HF card (apache-2.0) and GitHub (MIT)"
+ ]
+}

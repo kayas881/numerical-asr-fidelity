@@ -1,0 +1,19 @@
+Numerical ASR Fidelity
+Copyright 2026 Ayan Salmani (Independent Researcher, India)
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). The report, figures, documentation and aggregate
+results are offered under CC BY 4.0 (see LICENSING.md).
+
+No model weights or third-party packages are included. Transcripts and the
+aggregate results computed from them were produced by:
+  - openai/whisper-small.en (Apache-2.0)
+  - Qwen/Qwen3-ASR-0.6B (Apache-2.0)
+  - nvidia/canary-qwen-2.5b (CC-BY-4.0, NVIDIA Corporation)
+  - csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26 (Apache-2.0)
+
+The stimuli were synthesized with Kokoro-82M v1.0 (hexgrad/Kokoro-82M,
+Apache-2.0 weights; voice af_heart) run through sherpa-onnx 1.13.3, and, in the
+engineering phases, with eSpeak NG 1.52.0 (GPL-3.0-or-later). The audio is
+published separately on Hugging Face under the terms stated there; the author
+claims no rights in these models, in the af_heart voice or in eSpeak NG.

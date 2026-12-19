@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rebuild the original Phase 04 and Phase 05A input folders from the audio dataset and
+# verify every SHA-256 against the original manifests.
+# Requires: huggingface_hub (for the download) and pyarrow.
+set -e
+huggingface-cli download kayas/numerical-asr-fidelity-audio --repo-type dataset --revision v1.0.0 --local-dir naf-audio
+python naf-audio/tools/reconstruct.py naf-audio naf-rebuilt

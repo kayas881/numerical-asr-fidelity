@@ -1,0 +1,59 @@
+{
+  "revision": "672fbf1b30579d6585301139bb363f42a0ad4a24",
+  "source": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+  "model": {
+    "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx": {
+      "size": 1307236,
+      "digest": "98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02"
+    },
+    "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx": {
+      "size": 71083163,
+      "digest": "563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1"
+    },
+    "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx": {
+      "size": 259335,
+      "digest": "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297"
+    },
+    "tokens.txt": {
+      "size": 5048,
+      "digest": "b4d1bf82e68de1354f2a3f5fd51094d61d65c77c"
+    }
+  },
+  "packages": {
+    "numpy": {
+      "version": "1.26.4",
+      "size": 15811913,
+      "file": "numpy-1.26.4-cp311-cp311-win_amd64.whl",
+      "sha256": "cd25bcecc4974d09257ffcd1f098ee778f7834c3ad767fe5db785be9a4aa9cb2",
+      "source": "https://pypi.org/project/numpy/1.26.4/"
+    },
+    "scipy": {
+      "version": "1.13.1",
+      "size": 46196227,
+      "file": "scipy-1.13.1-cp311-cp311-win_amd64.whl",
+      "sha256": "5713f62f781eebd8d597eb3f88b8bf9274e79eeabf63afb4a737abc6c84ad37b",
+      "source": "https://pypi.org/project/scipy/1.13.1/"
+    },
+    "sherpa-onnx": {
+      "version": "1.13.3",
+      "size": 2235034,
+      "file": "sherpa_onnx-1.13.3-cp311-cp311-win_amd64.whl",
+      "sha256": "84cffcf1fc534d15fbcfe0274ca1c484b4f0bdc9a8a4615a9dd20b60fde0120a",
+      "source": "https://pypi.org/project/sherpa-onnx/1.13.3/"
+    },
+    "sherpa-onnx-core": {
+      "version": "1.13.3",
+      "size": 15765455,
+      "file": "sherpa_onnx_core-1.13.3-py3-none-win_amd64.whl",
+      "sha256": "c0422955d525244599c7d1b57198ff5c9644cec021bf82f7a1067bfe44c34966",
+      "source": "https://pypi.org/project/sherpa-onnx-core/1.13.3/"
+    }
+  },
+  "synthesis": {
+    "version": "1.52.0",
+    "voice": "en-us",
+    "size": 12765862,
+    "sha256": null,
+    "source": "https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0"
+  }
+}

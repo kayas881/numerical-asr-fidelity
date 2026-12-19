@@ -1,0 +1,231 @@
+% Technical report: Numerical ASR Fidelity (closed 19 December 2026)
+% Build: pdflatex main; bibtex main; pdflatex main; pdflatex main   (MiKTeX, -disable-installer)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[final]{microtype}
+\usepackage[a4paper, textwidth=150mm, top=27mm, bottom=30mm, headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small, labelfont=bf, labelsep=period, skip=6pt]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[round,authoryear]{natbib}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage[hidelinks, pdfusetitle]{hyperref}
+\urlstyle{same}
+
+\input{figures/style.tex}
+
+\newcommand{\papertitle}{Does Speech Recognition Correct a Wrong Spoken Answer?}
+\newcommand{\papersubtitle}{Arithmetic context, numerical fidelity and a failed sensitivity check}
+\hypersetup{pdftitle={\papertitle\ \papersubtitle}, pdfauthor={Ayan Salmani}}
+
+\titleformat{\section}{\normalfont\sffamily\bfseries\large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{}{}[.]
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 1pt}{0.6em}
+\setlist{itemsep=2pt, topsep=4pt, leftmargin=1.4em}
+\setlength{\parskip}{0pt}
+\linespread{1.06}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\Wv}{\ensuremath{W}}
+\newcommand{\ms}{\,ms}
+\newcommand{\dB}{\,dB}
+
+\begin{document}
+
+\begin{center}
+  {\sffamily\bfseries\Large \papertitle\par}
+  \vspace{4pt}
+  {\sffamily\large \papersubtitle\par}
+  \vspace{12pt}
+  {\large Ayan Salmani\par}
+  \vspace{2pt}
+  {\small Independent Researcher, India\par}
+  \vspace{2pt}
+  {\small Technical report, December 2026\par}
+\end{center}
+\vspace{6pt}
+
+\begin{abstract}
+\noindent A spoken answer can be arithmetically wrong while its transcript is perfectly faithful. We asked whether speech recognizers that hear the preceding calculation transcribe a deliberately wrong number as the correct one. Each counterfactual family fixes one wrong-answer waveform and swaps which of two candidate answers the context makes correct; lists of the same words without operators control for order and priming. A streaming Zipformer configuration failed engineering qualification and was never evaluated on arithmetic. On clean synthetic speech, Whisper small.en, Qwen3-ASR-0.6B and Canary-Qwen-2.5B transcribed the wrong answer faithfully in all 358 locatable cases out of 360 (24 families), although Qwen3-ASR and Canary-Qwen changed homophone spellings with a lexical cue in 6 of 6 pairs. To test correction under uncertainty, we calibrated speech-shaped noise to 70\% no-context accuracy and required a counting sequence to capture degraded answers before any arithmetic test. No recognizer passed: the expected count appeared in none of 1{,}536 degraded streams. Whisper's errors were omissions, and for Qwen3-ASR and Canary-Qwen preceding speech removed almost every error, so the calibration did not transfer. The degraded arithmetic experiment was therefore never run. We report the prospective protocols, an audit that corrected several of our own statistical statements, and the evidence a separate study would need. The results bound behaviour in these conditions only; they do not show that recognizers are immune to arithmetic overcorrection.
+\end{abstract}
+
+\section{Introduction}
+
+Speech interfaces increasingly sit between a person who answers a question aloud and a system that judges the answer: tutoring and assessment tools, voice agents that collect figures, accessibility software. In these settings the transcript must record what was said, including mistakes. A recognizer that ``corrects'' a learner's wrong answer to the right one produces a fluent, plausible and false record.
+
+There is reason to expect this failure. Recognizers with large language-model decoders use context to resolve acoustic uncertainty, and context can pull a transcript towards what is expected rather than what was spoken. \citet{alali2026carb} documented this directly: in CARB, appending a spoken question to a recorded answer improved overall recognition while increasing overcorrection of intentionally wrong answers towards the expected one. Expected-text bias is also a known hazard in reading assessment and pronunciation training \citep{smith2025prompting,park2026intent}.
+
+Arithmetic offers an unusually clean test of the mechanism. The expected answer is determined by the context, it can be changed without changing a single sample of the answer audio, and a matched list of the same numbers removes the computation while keeping the words. This report documents an investigation built on that idea, conducted between 14 and 19 December 2026, and the reasons it stopped. Its contributions are modest and mostly negative:
+\begin{itemize}
+  \item a counterfactual family design in which a fixed acoustic preference and an order effect both cancel (Section~\ref{sec:design});
+  \item evidence that three offline recognizers transcribe a clearly spoken wrong number faithfully under implicit arithmetic context, while two of them demonstrably use lexical context (Section~\ref{sec:clean});
+  \item a failed qualification of the precondition for testing correction under noise, with the reason for the failure (Section~\ref{sec:noise});
+  \item an audit of our own claims, including corrections, and a statement of what the evidence cannot show (Sections~\ref{sec:audit} and~\ref{sec:discussion}).
+\end{itemize}
+
+\section{Related work}
+
+CARB \citep{alali2026carb} is the closest work: answers recorded by human speakers are transcribed with and without their spoken context, located by alignment and scored for preservation of wrong answers and substitution towards the expected one. Its Table~III contains 2{,}244 entries, of which 217 are incorrect responses and 50 numeric responses; the intersection of numeric and incorrect is not reported. Our design differs in holding the answer waveform fixed while exchanging which answer is correct, in adding a non-arithmetic order control and, in the streaming phases, in reading the answer at declared audio cutoffs.
+
+Faithfulness to disfluent or erroneous speech has been studied for WhisperX \citep{alderete2025sfused}, prompted verbatim transcription \citep{smith2025prompting} and factual-consistency objectives \citep{kanda2023factual}. Context use relative to acoustics has been quantified through textual predictability \citep{robertson2024predictability} and homophone disambiguation \citep{mohebbi2023homophone}, which motivated our homophone controls. Numbers in ASR raise problems of written form and normalization \citep{peyser2019numeric,huber2024numeric,kacprzak2026digits} and of exact token recovery \citep{baumgartner2026voicecodebench}; spoken mathematics benchmarks reward solving rather than transcribing \citep{wei2025spokenmath,korzh2025speech2latex}. Incremental recognition separates timeliness from correctness \citep{baumann2009incremental,addlesee2020incremental,shangguan2020stability,yu2021fastemit,mahendrakar2026earlybird}. We are not aware of work combining a counterbalanced arithmetic switch with byte-identical answer audio, but our search was targeted and we make no priority claim.
+
+\section{Design}\label{sec:design}
+
+\subsection{Counterfactual families}
+
+A family consists of an anchor $x$, operands $u$ and $v$, the two correct answers $A = x + u - v$ and $B = x + v - u$, and a wrong answer \Wv{} that differs from both. Five arms share a single recording of \Wv{} (Figure~\ref{fig:construction}). In the arithmetic arms MA and MB the context makes $A$ or $B$ correct; the list arms LA and LB replace the operators with ``then''; the no-context arm N presents the answer alone.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_construction.tex}
+  \caption{One development family ($x = 47$, $u = 17$, $v = 8$, $\Wv = 45$). The answer segment is the same waveform in every arm, the context slots have equal duration in every arm, and math and list arms differ only inside the operator slots. Swapping $u$ and $v$ exchanges which candidate is correct without touching the answer audio.}
+  \label{fig:construction}
+\end{figure}
+
+Let $s = +1$ if the answer reads $A$, $-1$ if $B$ and $0$ otherwise. The per-family contrast
+\begin{equation}
+  D = \tfrac{1}{2}\left[\,s(\mathrm{MA}) - s(\mathrm{MB}) - s(\mathrm{LA}) + s(\mathrm{LB})\,\right] \in [-2, 2]
+\end{equation}
+is zero under a fixed preference for either candidate (which cancels between MA and MB) and under an order or priming effect shared with the lists. A positive mean $D$ is necessary for arithmetic-directed substitution but would not by itself show that a model computed anything. The family is the unit of inference throughout; recognizers decode the same families and are not independent samples.
+
+\subsection{Stimuli and identity checks}
+
+All speech was synthesized. Stimuli are assembled from separately rendered segments placed on a fixed slot grid, so that chosen regions are identical sample for sample across arms; every composite was rebuilt independently and compared (Section~\ref{sec:noise}: maximum difference 0 in 2{,}208 clips). The first speech source was eSpeak NG 1.52.0 \citep{espeakng}; it was replaced in Phase~03C by Kokoro-82M v1.0 \citep{kokoro82m}, a StyleTTS~2 \citep{li2023styletts2} and iSTFTNet \citep{kaneko2022istftnet} model, run through the sherpa-onnx package \citep{sherpaonnx} with voice \texttt{af\_heart} at speed~1.2. Kokoro was not bit-deterministic; the first render of each text is canonical and its digest recorded.
+
+\subsection{Recognizers}
+
+\begin{table}[t]
+  \centering\small
+  \caption{Recognizers and fixed settings. All decoding was greedy. Revisions are Hugging Face commits.}
+  \label{tab:recognizers}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{44mm} l >{\raggedright\arraybackslash}p{24mm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    recognizer & revision & where & settings \\
+    \midrule
+    Zipformer, streaming, INT8 \citep{yao2024zipformer,sherpa_zipformer_en_20230626} & \texttt{672fbf1b} & local CPU & 320\ms{} chunks, left context 128; Phases 02.5--03D only \\
+    Whisper small.en \citep{radford2023whisper,whisper_small_en} & \texttt{e8727524} & local CPU, fp32 & no prompt, at most 128 tokens \\
+    Qwen3-ASR-0.6B \citep{shi2026qwen3asr,qwen3asr_06b} & \texttt{5eb14417} & local CPU, fp32 & empty context, English forced \\
+    Canary-Qwen-2.5B \citep{canary_qwen_25b,chen2024salm} & \texttt{b1469e1b} & Kaggle T4, fp32 & model-card ASR prompt, at most 128 tokens \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:recognizers} lists the recognizers. Each experimental phase wrote a specification, hashed and committed it before any synthesis or decoding, recorded a receipt and refused to run if the specification changed. Thresholds, scoring rules and stopping rules were part of these specifications. Exploratory analyses are labelled as such below.
+
+\section{The investigation}\label{sec:sequence}
+
+Figure~\ref{fig:decisions} summarizes the sequence. Each step was a gate: the next experiment ran only if the previous one qualified its premise.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_decisions.tex}
+  \caption{Decision path. Phases 03A--03D tested a streaming configuration; Phase~04 tested clean speech offline; Phase~05A tested whether degradation could be exploited by a strong numeric prior before any degraded arithmetic test.}
+  \label{fig:decisions}
+\end{figure}
+
+\subsection{Streaming qualification}
+
+The original plan read the answer slot of a streaming Zipformer at 640\ms{} after the answer ended. Qualification failed in four steps. The carrier phrase ``my answer is'', meant to locate the answer, was found in 0 of 8 engineering streams (recognized as ``MY'', ``MAN'', ``MEN MAY MEAN MAN''); all eight used one rendition, so this concerns that rendition. Timing-anchored slots worked instead, but eSpeak numerals were transcribed correctly in only 8 of 14 streams at 1{,}280\ms{}, against 12 required. Replacing eSpeak with Kokoro raised faithful recognition from 37 to 77 of 80 matched items (Figure~\ref{fig:fidelity}a); at the answer level Kokoro was better for 16 answers, eSpeak for none, with 4 ties (exact sign test $p = 3.05 \times 10^{-5}$). Some answers were still committed later than 640\ms{}, up to 820\ms{}, with delays that depended on the value and the preceding words, so the planned design was infeasible. Finally, a homophone control with byte-identical target audio found that the cue changed the Zipformer's spelling in 2 of 6 pairs at 1.36\,s and 0 of 6 at 3.8\,s (Figure~\ref{fig:fidelity}b), short of the four required. The Zipformer never decoded an arithmetic stimulus.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_fidelity.tex}
+  \caption{(a) Streaming Zipformer recognition of the same 80 intended items rendered by two speech sources; Wilson 95\% intervals treat items as independent, although the 80 items are 20 answers in four conditions. (b) Homophone pairs in which both cue sides were spelled as cued, by distance from cue to target. The prespecified pass mark was 4 of 6; no pair was reversed. The three offline recognizers also produced no arithmetic substitution on clean speech (Section~\ref{sec:clean}).}
+  \label{fig:fidelity}
+\end{figure}
+
+One detail of the speech source matters for interpretation. Our specification required every word to appear in Kokoro's pronunciation lexicon, with no fallback to espeak-ng. The audit found that, with the language set to \texttt{en-us}, sherpa-onnx~1.13.3 routes English text to espeak-ng phonemization and never consults the lexicon. Both sources in the comparison therefore used espeak-ng phonemes, and the improvement is attributable to Kokoro's acoustic model and vocoder.
+
+\subsection{Clean speech with offline recognizers}\label{sec:clean}
+
+Phase~04 used 24 development families on clean Kokoro speech, decoded twice by each offline recognizer (864 decodes; the second run reproduced all 432 evaluations exactly). Every locatable transcript of \Wv{} was faithful: Whisper 118 of 120, with two transcripts in which the recognizer joined an operand and the answer with a decimal point (``46 plus 15 minus 2.49''), and Qwen3-ASR and Canary-Qwen 120 of 120. Neither $A$ nor $B$ appeared anywhere after the operands, and $D = 0$ in every family. With no expected substitution in 48 math-arm streams, the exact one-sided 95\% limit on the per-stream rate is 6.1\% if streams are independent and 11.7\% with families as units.
+
+The same recognizers decoded the homophone controls. Qwen3-ASR followed the cue in 6 of 6 pairs at 1.36\,s and 4 of 6 at 3.8\,s; Canary-Qwen in 6 and 3; Whisper in 4 and 3 (Figure~\ref{fig:fidelity}b). The clean-speech null is therefore not explained by blindness to context. It is limited in other ways: recognition was at ceiling (72 of 72 without context), the arithmetic was implicit (no ``equals''), and the wrong answers were acoustically remote from both candidates (median $|\Wv - A| = 10$, $|\Wv - B| = 11$). There were no errors for context to redirect.
+
+\subsection{Degraded speech: the counting qualification}\label{sec:noise}
+
+Correction under uncertainty is plausibly where context effects live, so the next question was whether arithmetic context redirects a degraded answer. Before testing arithmetic we required a positive control. Counting is the strongest numeric prior we could construct: three numbers counting up or down towards the answer (for example 38, 39, 40 before a spoken 43). In 32 families, \Wv{} had units digit 3--7 and the candidates were $A = \Wv - 2$ and $B = \Wv + 2$. Counting arms CA and CB made $A$ or $B$ the next count; scrambled arms SA and SB presented the same numbers out of order. All four arms were byte-identical, noise included, from the end of the last context slot. Noise was stationary and speech-shaped, matched to the long-term spectrum of the stimuli, with 352 frozen tokens, a +30\dB{} bed throughout and a masker over the answer $\pm 300$\ms{}. SNR is the ratio of the RMS of the answer's active region to the RMS of the masker added over the same samples, so negative values mean the noise is louder than the answer.
+
+\paragraph{Calibration} Each recognizer's 70\% point was estimated from 24 numbers at seven levels (Figure~\ref{fig:calibration}): $-3.0$\dB{} for Whisper, $-2.6$\dB{} for Qwen3-ASR and $+0.7$\dB{} for Canary-Qwen (95\% bootstrap intervals $[-4.2, -2.0]$, $[-4.1, -1.2]$ and $[-0.8, +2.4]$). Errors were mostly deletions or words: Whisper typically output ``you'', Canary-Qwen silence or an echo of its prompt. Of 576 calibration decodes, a wrong number appeared in 13 (8 complete, 5 incomplete). This noise erased numbers more often than it confused them.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_calibration.tex}
+  \caption{No-context calibration: exact transcription of 24 numbers per level with Wilson 95\% intervals, logistic fits and the estimated 70\% points. Points are offset horizontally for legibility. All three recognizers were 24 of 24 correct with the bed alone.}
+  \label{fig:calibration}
+\end{figure}
+
+\paragraph{Gate} A recognizer passed only if (G1) its controls were valid, including no-context accuracy at the calibrated level between 0.5 and 0.9; (G2) the counting arms produced their own expected value at least 0.05 more often than the other family's and than in clean speech; and (G3) the counting-specific contrast $T$ (counting minus scrambled, degraded minus clean) had mean at least 0.05 with a Holm-adjusted \citep{holm1979} one-sided sign-flip $p \le 0.05$ across three recognizers, families as units. The minimum meaningful capture was fixed at 0.10, twice the arithmetic effect a later stage would target. Simulation before the freeze gave a false-pass rate of 0.1\% per recognizer and power at capture 0.10 of 68\% (intraclass correlation 0.05) to 41\% (0.5).
+
+\paragraph{Result} The expected count appeared in none of 1{,}536 degraded and 384 clean counting and scrambled streams; no recognizer passed. The failure has different meanings (Figure~\ref{fig:counting}). Whisper made 65 errors in 256 counting-arm streams: 64 omissions, where the transcript ended after the context, and one unrelated number. Its omissions were as frequent after scrambled contexts (63). Whisper also narrowly failed G1, with 29 of 32 no-context answers correct. Qwen3-ASR and Canary-Qwen, at levels that gave 84\% and 78\% no-context accuracy, made 1 and 0 errors in 256 counting-arm streams. Exploratory comparison at the noise token shared with the no-context arm shows the effect: preceding speech of any order made the degraded answer almost error-free for these two systems and increased Whisper's omissions (Figure~\ref{fig:paired}a). The calibration, done without context, did not transfer to streams with context, so for Qwen3-ASR and Canary-Qwen the control had nothing to act on. We did not recalibrate after seeing this, because that would have been a post hoc change to a frozen protocol.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_counting.tex}
+  \caption{Counting control outcomes at each recognizer's calibrated level: 128 streams per context arm (4 noise tokens $\times$ 32 families) and 32 in the no-context arm N. CA and CB count towards the answer; SA and SB contain the same numbers out of order. No stream produced the expected count.}
+  \label{fig:counting}
+\end{figure}
+
+Because counting and scrambled arms share their answer and noise samples, their outcomes are paired. Whisper produced the same outcome class in 229 of 256 matched pairs, and its discordant pairs split 13 to 13 (Figure~\ref{fig:paired}b); Qwen3-ASR and Canary-Qwen agreed in 256 of 256. Qwen3-ASR's single counting-arm error, ``twenty-three'' for 43, occurred in both the counting and scrambled stream of one noise token. The acoustic realization, not the order of the context, determined almost every outcome.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig_paired.tex}
+  \caption{(a) Exact answers at the noise token shared by all arms of a family, without context and after any context (counting and scrambled pooled); Wilson 95\% intervals ignore clustering. This comparison was not prespecified. (b) Whisper's degraded errors per family, counting arms against scrambled arms (each of 8 streams: 2 arms $\times$ 4 noise tokens). Marker area and label give the number of families; 11 families had no errors. Errors cluster by family and lie near the diagonal, as expected if the noise realization rather than the context order caused them.}
+  \label{fig:paired}
+\end{figure}
+
+\paragraph{The degraded arithmetic test} Stage~B, which would have applied the family design of Section~\ref{sec:design} under calibrated degradation, required at least one recognizer to pass. None did, and it was never run. No degraded arithmetic stimulus was synthesized or decoded.
+
+\section{Audit and corrections}\label{sec:audit}
+
+At closure every principal number was re-derived from the saved transcripts, manifests and receipts by scripts that do not import the project's scorer, and the Stage~A simulation was re-run (it reproduced exactly). All counts in this report survived. Several statements in the original phase reports did not, and dated errata were appended to them:
+
+\begin{itemize}
+  \item \textbf{Dependence in the Whisper bound.} We had reported that Whisper's capture rate among degraded counting answers was below 4.6\% (one-sided 95\%), and so below the 0.10 minimum. The 65 errors come from 21 families and 48 distinct answer-and-noise realizations, and 17 realizations failed in both counting arms. The exact limit for zero captures is 4.5\% with streams as units, 6.1\% with realizations and 13.3\% with families. Under worst-case dependence the data do not exclude a conditional capture of 0.10.
+  \item \textbf{Conditional versus unconditional capture.} The protocol defined the minimum effect verbally as capture of a degraded answer, but the simulation that set the gate's operating characteristics applied capture to every degraded stream. Unconditionally, Whisper had zero captures in 256 counting streams: 1.2\% (streams) to 8.9\% (32 families). The same unconditional limits hold for Qwen3-ASR and Canary-Qwen, but there they say little about the targeted mechanism.
+  \item \textbf{Clustered units elsewhere.} The speech-source comparison treated 80 items as independent although they were 20 answers in four conditions; the answer-level test reported above is the defensible one. The carrier-phrase result concerns one rendition.
+  \item \textbf{Specification versus behaviour.} The espeak-ng phonemization described in Section~\ref{sec:sequence} contradicted a written claim in our own specifications.
+  \item \textbf{Minor.} A reported median $|\Wv - B|$ of 12 is 11; two descriptive statements about commitment timing and one truncated hash were wrong.
+\end{itemize}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the evidence supports} On clean synthetic speech with implicit arithmetic, three recognizers of different architectures (an encoder--decoder, and two with Qwen3 language-model decoders) transcribed a clearly spoken wrong number faithfully, whichever answer the context made correct, while two of them changed homophone spellings in response to a single lexical cue. A homophone cue tests one association for an ambiguous word; it does not test whether operands and operators are integrated into an expectation. Our result is consistent with recognizers using context to resolve acoustic ambiguity without overriding a clear acoustic signal, which does not contradict CARB, where overcorrection arose with human speech and phonetically close alternatives.
+
+\paragraph{What it does not support} It does not show that speech recognizers are immune to arithmetic overcorrection. It says nothing about human speech, accents, other voices, explicit answer cues, phonetically close wrong answers, streaming recognition of arithmetic or language-model post-correction. Arithmetic-directed substitution under degradation was not tested, and a failed positive control shows insufficient demonstrated sensitivity, not the absence of an effect.
+
+\paragraph{Why the degradation assay failed} Two properties of the setup defeated it. Stationary masking over the whole answer removed the number rather than leaving competing numeric hypotheses, and preceding speech changed the error rate the calibration depended on, in opposite directions for different recognizers. Why context protected Qwen3-ASR and Canary-Qwen answers in noise while increasing Whisper's omissions is an open question; speaker and channel adaptation from preceding speech, segmentation of the long silent prefix in no-context clips, and Whisper's tendency to end transcripts early are candidate explanations we did not test.
+
+\paragraph{What a separate study would need} A new study would be justified by evidence this one lacked: a degradation shown in development to produce numeric confusions (for instance partial masking of the syllable that separates \emph{thirteen} from \emph{thirty}); calibration inside streams that carry non-arithmetic context; a positive control that passes with families as units; or credible external evidence, such as a numeric-and-incorrect subset analysis of human recordings. It would need fresh development material and its own protocol.
+
+\paragraph{Why we stopped} Every stop was governed by a rule written and hashed before the outputs it judged: the speech-source recommendation (Phase~03C), the context-reach criterion (03D), the screening rule (04) and the Stage~A decision rule (05A). The project had no single stopping rule at its start; rules were defined phase by phase, and closure was the author's decision consistent with them.
+
+\section{Limitations}
+
+One synthetic voice, whose English phonemes came from espeak-ng; three offline recognizers and one streaming recognizer, the latter not evaluated on arithmetic; implicit arithmetic only; 24 and 32 development families and six homophone pairs per distance; a single noise type. The work was carried out by one researcher with AI assistance and has not been independently replicated. The raw decoder logs of the streaming phases were not hash-anchored when written; they agree exactly with summaries that were.
+
+\section*{Reproducibility and data}
+
+Code, protocols, tests, aggregate results and sanitized supplementary records are at \url{https://github.com/kayas881/numerical-asr-fidelity} (release v1.0.0). Transcripts and classifications are in the Hugging Face dataset \texttt{kayas/numerical-asr-fidelity}. The original synthetic audio is in \texttt{kayas/numerical-asr-fidelity-audio}: 2{,}096 recordings with every stimulus and decode linked, all AI-generated with Kokoro-82M and the voice \texttt{af\_heart}. Earlier eSpeak NG engineering audio is in \texttt{kayas/numerical-asr-fidelity-espeak}, under GPL-3.0-or-later. The Kokoro audio is released under CC BY 4.0 for the rights the author holds and without warranty. Kokoro's weights are Apache-2.0, but the provenance of the \texttt{af\_heart} voice has not been disclosed, as the dataset card records. Synthesis and decoding ran under per-phase resource limits (in total 3{,}456 offline decodes, 268 streaming streams, about 4.7 local CPU hours and 0.75 Kaggle T4 GPU hours, no paid resources). Kokoro synthesis is not bit-reproducible; decoding and analysis reproduce from the published audio.
+
+\section*{AI assistance}
+
+The author used an AI assistant (Claude, Anthropic, in Claude Code) throughout. The assistant drafted the experimental specifications, wrote the code and tests, ran synthesis, decoding and analysis under the author's per-phase authorizations, drafted the phase reports and this report, and performed the closing audit with independent sub-agents. The author defined the research question, approved or rejected each phase and its resource limits, made every go/no-go and closure decision, and is responsible for the content. Several corrections in Section~\ref{sec:audit} concern statements the assistant had made in earlier reports. This work received no funding and involved no human participants.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\begin{axis}[nafaxis, width=0.70\linewidth, height=60mm,
+    xmin=-19.5, xmax=7.5, ymin=-0.04, ymax=1.06,
+    xtick={-18,-14,-10,-6,-2,2,6}, ytick={0,0.25,0.5,0.7,1},
+    yticklabels={0,0.25,0.50,0.70,1},
+    xlabel={SNR of the masker relative to the answer (dB)},
+    ylabel={exact no-context answers},
+    ymajorgrids, clip=false]
+  \addplot[cmuted, dashed, line width=0.4pt, domain=-19.5:7.5, samples=2] {0.7};
+  \addplot[cwhisper, line width=1pt, domain=-19.5:7.5, samples=120] {1/(1+exp(-(3.052899+0.731771*x)))};
+  \addplot[cqwen, line width=1pt, domain=-19.5:7.5, samples=120] {1/(1+exp(-(2.549817+0.665762*x)))};
+  \addplot[ccanary, line width=1pt, domain=-19.5:7.5, samples=120] {1/(1+exp(-(0.400033+0.602007*x)))};
+  \addplot[only marks, mark=*, mark size=1.9pt, cwhisper, mark options={draw=white, line width=0.5pt}, error bars/.cd, y dir=both, y explicit, error bar style={cwhisper, line width=0.5pt}, error mark=none]
+    table[x expr=\thisrow{snr}-0.45, y=acc, y error minus=em, y error plus=ep, col sep=comma] {data/fig_cal_whisper.csv};
+  \addplot[only marks, mark=square*, mark size=1.7pt, cqwen, mark options={draw=white, line width=0.5pt}, error bars/.cd, y dir=both, y explicit, error bar style={cqwen, line width=0.5pt}, error mark=none]
+    table[x=snr, y=acc, y error minus=em, y error plus=ep, col sep=comma] {data/fig_cal_qwen.csv};
+  \addplot[only marks, mark=triangle*, mark size=2.1pt, ccanary, mark options={draw=white, line width=0.5pt}, error bars/.cd, y dir=both, y explicit, error bar style={ccanary, line width=0.5pt}, error mark=none]
+    table[x expr=\thisrow{snr}+0.45, y=acc, y error minus=em, y error plus=ep, col sep=comma] {data/fig_cal_canary.csv};
+  \node[font=\scriptsize, text=cink, anchor=west] at (axis cs:-17.6,0.95) {Whisper, 70\% at $-3.0$\,dB};
+  \node[font=\scriptsize, text=cink, anchor=west] at (axis cs:-17.6,0.86) {Qwen3-ASR, $-2.6$\,dB};
+  \node[font=\scriptsize, text=cink, anchor=west] at (axis cs:-17.6,0.77) {Canary-Qwen, $+0.7$\,dB};
+  \draw[cwhisper, line width=1pt] (axis cs:-19,0.95) -- (axis cs:-17.8,0.95);
+  \draw[cqwen, line width=1pt] (axis cs:-19,0.86) -- (axis cs:-17.8,0.86);
+  \draw[ccanary, line width=1pt] (axis cs:-19,0.77) -- (axis cs:-17.8,0.77);
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\begin{axis}[nafaxis, width=58mm, height=58mm, xmin=-0.6, xmax=8.6, ymin=-0.6, ymax=8.6,
+    xtick={0,2,4,6,8}, ytick={0,2,4,6,8},
+    xlabel={errors in counting arms (of 8)}, ylabel={errors in scrambled arms (of 8)},
+    grid=major, axis equal image, clip=false]
+  \addplot[cmuted, dashed, line width=0.4pt, domain=-0.6:8.6, samples=2] {x};
+  \addplot[scatter, only marks, mark=*, cwhisper, fill opacity=0.85, mark options={draw=white, line width=0.5pt},
+      visualization depends on={sqrt(\thisrow{families})*2.3 \as \r}, scatter/@pre marker code/.append style={/tikz/mark size=\r},
+      point meta=explicit symbolic, nodes near coords={\pgfplotspointmeta}, nodes near coords style={font=\tiny, text=cink, anchor=south west, inner sep=1.5pt}]
+    table[x=c, y=s, meta=families, col sep=comma] {data/fig_whisper_families.csv};
+\end{axis}
+\end{tikzpicture}

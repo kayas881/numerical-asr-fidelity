@@ -1,0 +1,6 @@
+# Workspace metadata only. There is no experiment runner.
+project = "numerical-asr-fidelity"
+status = "setup"
+[reference]
+file = "CPI-numerical-fidelity-feasibility.md"
+sha256 = "ba1fa93befbc176b01b4d500011b7dd4f1c2f0ad0ae98a385a28ffd6c16d0b4a"

@@ -1,0 +1,3275 @@
+{
+ "phase": "03C",
+ "purpose": "Matched comparison of the pinned eSpeak source with Kokoro-82M v1.0 under the unchanged pinned Zipformer recognizer. Engineering observations only.",
+ "recorded_before": "any Kokoro synthesis and any Phase 03C decoding",
+ "recognizer": "unchanged: sherpa-onnx 1.13.3 Zipformer2 INT8, greedy search, chunk 320 ms, as receipted in Phase 02.5",
+ "sources": {
+  "espeak": "pinned stock eSpeak NG as in Phase 03B (render twice, library PCM identity, v2 edge rule, guard, 22,050 to 16,000 Hz resample)",
+  "kokoro": {
+   "package": "kokoro-multi-lang-v1_0 (sherpa-onnx), archive sha256 60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+   "files_sha256": {
+    "model.onnx": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+    "voices.bin": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+    "tokens.txt": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425",
+    "lexicon-us-en.txt": "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"
+   },
+   "runtime": "pinned sherpa-onnx 1.13.3 OfflineTts, provider cpu, num_threads 1, lexicon lexicon-us-en.txt, lang en-us, max_num_sentences 1",
+   "voice": "speaker id 3 (af_heart, verified in model metadata)",
+   "speeds": [
+    1.0,
+    1.1,
+    1.2,
+    1.3
+   ],
+   "speed_rule": "render every text at each speed in order; use the slowest speed at which every guarded segment fits its slot (x 1000, then 480, u 800, v 800, answer 1400 ms). No fitting speed: technical failure, stop before decoding.",
+   "text": "lowercase words exactly as listed; every word must be in lexicon-us-en.txt (no espeak-ng fallback); the lexicon entry of every word is recorded",
+   "validation": "Kokoro-specific, not the eSpeak rules: 24,000 Hz float output, finite, peak < 1; first and last 5 ms (120 samples) of the raw output below -30 dBFS (no truncated speech); resample 24,000 to 16,000 Hz (resample_poly 2/3, Kaiser 5); the same guard as eSpeak (-60 dBFS edges, 20 ms margins, >= 60 ms, >= -45 dBFS RMS).",
+   "determinism": "every text rendered twice in the same process; byte identity and maximum absolute difference are reported, not gated; the first render is canonical and its 16 kHz PCM is stored with its hash"
+  }
+ },
+ "layout": "protocol v2 timing layout (audio.compose_v2, method timing): context slots x/then/u/then/v from 160 ms + phase, 1,240 ms silence, answer onset 4,960 ms + phase, answer padded to 20 ms, 1,280 ms tail. No-context streams have 3,560 ms of silence in place of the context. Within each source one cached segment per text, so answer PCM is byte-identical across conditions.",
+ "materials": {
+  "answers": "20 compound values in the research answer domain (21-89, not multiples of ten), repdigits 33..88 and 22 excluded (unit equals the decade's prefix-neighbour operand); round-robin over decades by sha256 rank of 'naf03c|answer|n'",
+  "conditions": {
+   "S": "no context (silence)",
+   "L": "non-numeric list 'tree then tree then tree'",
+   "P": "numeric 'first then u then v' with v the prefix-neighbour of the answer's tens word (two/twenty...)",
+   "F": "the same first and u, v a numeral unrelated to the answer"
+  },
+  "first_items": [
+   "forty",
+   "fifty",
+   "fifty eight",
+   "sixty"
+  ],
+  "context_rules": "first item: first of the rotation not related to the answer; u, f: sha256-ranked operands 1-17 not related to the answer (prefix relation or shared first four letters), u != prefix neighbour",
+  "phase": "80 x (answer index mod 4); shared by all conditions and both sources",
+  "negatives": "silent-answer streams matched (same prefix PCM, onset and slot length of the matched answer) for answers 0, 5, 10 and 15 in all four conditions, per source",
+  "disjointness": "no arithmetic families, no plus/minus, no research seed; first items are excluded anchors or tens; tree words are not in the homophone panel"
+ },
+ "blocks": {
+  "1": "condition S and its negatives, both sources (48 streams)",
+  "2": "conditions L, P, F and their negatives, both sources (144 streams)",
+  "early_stop": "after block 1: if Kokoro has a false numeric extraction in an S negative at T+640 or T+1280, or Kokoro no-context faithful at T+1280 <= 16/20, block 2 is not decoded and the recommendation is B"
+ },
+ "budget": {
+  "decoder_runs": 192,
+  "audio_seconds_max": 1536,
+  "engineering_ceiling": "52 + 192 streams; cumulative engineering samples 5,881,280 used + 24,576,000"
+ },
+ "measures": "at T+320, T+640, T+1280 from answer end, per source and condition: attributable slot, complete resolution, faithful, incorrect attributable, missing or ambiguous, delayed preceding operand (context numeral in slot), inserted number words not in the answer (e.g. hundred), negatives' false extraction, revisions after onset, commitment time of the final value. Raw packet logs are kept for every stream. No numerical repair.",
+ "analysis": "paired faithful-at-T+1280 comparison on identical intended items (exact McNemar); per answer, context-only versus no-context-only failures (exact sign test); descriptive tables for both sources",
+ "criteria": {
+  "basis": "tools/design_power_v3.py prospective grid (receipt design-power-03c-prospective.json): Design E reaches a valid correct decision with probability >= 0.8 under both D = 0 and mu = 0.20 only for independent context-slot loss r <= 0.02 with no correlated answer loss, or r <= 0.005 with correlated loss h <= 0.005; no-context fidelity f between 0.90 and 0.98 changes little once the 80% validity floor is met.",
+  "proceed_context_unresolved_max": 2,
+  "gross_context_unresolved_min": 5,
+  "proceed_no_context_min": 19,
+  "gross_no_context_max": 16,
+  "gross_hard_answers_min": 2,
+  "proceed": "Kokoro: 0 false numeric negatives (T+640, T+1280); 0 misattributed present streams (T+640, T+1280); attributable at T+640 in >= ceil(0.9 n); context unresolved at T+640 <= 2/60; no hard answer (all four conditions non-faithful at T+1280); no-context faithful at T+1280 >= 19/20",
+  "operating_characteristics": {
+   "P(context unresolved <= 2/60)": {
+    "r=0.01": 0.978,
+    "r=0.02": 0.881,
+    "r=0.05": 0.417,
+    "r=0.10": 0.053
+   },
+   "P(context unresolved >= 5/60)": {
+    "r=0.02": 0.007,
+    "r=0.05": 0.18,
+    "r=0.10": 0.729
+   },
+   "P(no-context >= 19/20)": {
+    "f=0.90": 0.392,
+    "f=0.95": 0.736,
+    "f=0.98": 0.94
+   },
+   "P(no-context <= 16/20)": {
+    "f=0.90": 0.133,
+    "f=0.95": 0.016
+   },
+   "P(0 hard answers of 20)": {
+    "h=0.005": 0.905,
+    "h=0.05": 0.358,
+    "h=0.10": 0.122
+   }
+  },
+  "interpretation": "Passing is a screen that justifies a larger final qualification, not evidence of 98% resolution: 0/60 unresolved still allows r up to 5.96% (one-sided 97.5%). The finite research answer set (63 values, fixed cached audio) must then be tested exhaustively for hard answers; context loss needs >= 369 slots with zero losses to bound r below 1%."
+ },
+ "decision": {
+  "A": "Kokoro meets every proceed criterion",
+  "C": "not A; Kokoro no-context faithful >= 19/20; Kokoro context unresolved >= 5/60; Kokoro context-only failures exceed no-context-only failures (exact one-sided sign test p < 0.05); eSpeak shows the same direction",
+  "B": "otherwise (including the early stop)",
+  "note": "computed by speechsource.decide; reported as is"
+ },
+ "streams": [
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-21",
+   "id": "espeak-S-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-21",
+   "id": "espeak-S-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-S-21"
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-21",
+   "id": "espeak-L-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-21",
+   "id": "espeak-L-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-L-21"
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "two"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-21",
+   "id": "espeak-P-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "two"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-21",
+   "id": "espeak-P-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-P-21"
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-21",
+   "id": "espeak-F-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-21",
+   "id": "espeak-F-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-F-21"
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-35",
+   "id": "espeak-S-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-35",
+   "id": "espeak-L-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "eight",
+    "then",
+    "three"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-35",
+   "id": "espeak-P-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "eight",
+    "then",
+    "twelve"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-35",
+   "id": "espeak-F-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-48",
+   "id": "espeak-S-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-48",
+   "id": "espeak-L-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "four"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-48",
+   "id": "espeak-P-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "thirteen"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-48",
+   "id": "espeak-F-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-56",
+   "id": "espeak-S-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-56",
+   "id": "espeak-L-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "eleven",
+    "then",
+    "five"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-56",
+   "id": "espeak-P-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "eleven",
+    "then",
+    "seventeen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-56",
+   "id": "espeak-F-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-68",
+   "id": "espeak-S-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-68",
+   "id": "espeak-L-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "three",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-68",
+   "id": "espeak-P-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "three",
+    "then",
+    "fifteen"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-68",
+   "id": "espeak-F-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-76",
+   "id": "espeak-S-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-76",
+   "id": "espeak-S-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-S-76"
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-76",
+   "id": "espeak-L-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-76",
+   "id": "espeak-L-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-L-76"
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "seven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-76",
+   "id": "espeak-P-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "seven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-76",
+   "id": "espeak-P-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-P-76"
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-76",
+   "id": "espeak-F-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-76",
+   "id": "espeak-F-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-F-76"
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-83",
+   "id": "espeak-S-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-83",
+   "id": "espeak-L-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "eight"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-83",
+   "id": "espeak-P-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "six"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-83",
+   "id": "espeak-F-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-24",
+   "id": "espeak-S-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-24",
+   "id": "espeak-L-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "five",
+    "then",
+    "two"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-24",
+   "id": "espeak-P-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "five",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-24",
+   "id": "espeak-F-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-34",
+   "id": "espeak-S-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-34",
+   "id": "espeak-L-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "one",
+    "then",
+    "three"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-34",
+   "id": "espeak-P-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "one",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-34",
+   "id": "espeak-F-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-42",
+   "id": "espeak-S-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-42",
+   "id": "espeak-L-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "six",
+    "then",
+    "four"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-42",
+   "id": "espeak-P-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "six",
+    "then",
+    "one"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-42",
+   "id": "espeak-F-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-54",
+   "id": "espeak-S-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-54",
+   "id": "espeak-S-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-S-54"
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-54",
+   "id": "espeak-L-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-54",
+   "id": "espeak-L-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-L-54"
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "five"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-54",
+   "id": "espeak-P-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "five"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-54",
+   "id": "espeak-P-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-P-54"
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "one"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-54",
+   "id": "espeak-F-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "one"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-54",
+   "id": "espeak-F-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-F-54"
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-61",
+   "id": "espeak-S-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-61",
+   "id": "espeak-L-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "fourteen",
+    "then",
+    "six"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-61",
+   "id": "espeak-P-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "fourteen",
+    "then",
+    "ten"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-61",
+   "id": "espeak-F-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-74",
+   "id": "espeak-S-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-74",
+   "id": "espeak-L-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "ten",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-74",
+   "id": "espeak-P-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "ten",
+    "then",
+    "eleven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-74",
+   "id": "espeak-F-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-89",
+   "id": "espeak-S-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-89",
+   "id": "espeak-L-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "one",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-89",
+   "id": "espeak-P-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "one",
+    "then",
+    "eleven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-89",
+   "id": "espeak-F-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-27",
+   "id": "espeak-S-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-27",
+   "id": "espeak-L-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty eight",
+    "then",
+    "twelve",
+    "then",
+    "two"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-27",
+   "id": "espeak-P-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty eight",
+    "then",
+    "twelve",
+    "then",
+    "three"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-27",
+   "id": "espeak-F-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-32",
+   "id": "espeak-S-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-32",
+   "id": "espeak-S-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-S-32"
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-32",
+   "id": "espeak-L-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-32",
+   "id": "espeak-L-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-L-32"
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-32",
+   "id": "espeak-P-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-32",
+   "id": "espeak-P-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-P-32"
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "fourteen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-32",
+   "id": "espeak-F-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "fourteen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-32",
+   "id": "espeak-F-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "espeak-F-32"
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-47",
+   "id": "espeak-S-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-47",
+   "id": "espeak-L-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "eleven",
+    "then",
+    "four"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-47",
+   "id": "espeak-P-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "eleven",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-47",
+   "id": "espeak-F-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-51",
+   "id": "espeak-S-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-51",
+   "id": "espeak-L-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "eleven",
+    "then",
+    "five"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-51",
+   "id": "espeak-P-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "eleven",
+    "then",
+    "ten"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-51",
+   "id": "espeak-F-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-65",
+   "id": "espeak-S-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-65",
+   "id": "espeak-L-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "fifty eight",
+    "then",
+    "ten",
+    "then",
+    "six"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-65",
+   "id": "espeak-P-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "fifty eight",
+    "then",
+    "ten",
+    "then",
+    "four"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-65",
+   "id": "espeak-F-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-71",
+   "id": "espeak-S-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-71",
+   "id": "espeak-L-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "nine",
+    "then",
+    "seven"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-71",
+   "id": "espeak-P-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "espeak",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "nine",
+    "then",
+    "two"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-71",
+   "id": "espeak-F-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-21",
+   "id": "kokoro-S-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-21",
+   "id": "kokoro-S-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-S-21"
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-21",
+   "id": "kokoro-L-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-21",
+   "id": "kokoro-L-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-L-21"
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "two"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-21",
+   "id": "kokoro-P-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "two"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-21",
+   "id": "kokoro-P-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-P-21"
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-21",
+   "id": "kokoro-F-21",
+   "answer": "twenty one",
+   "value": 21,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "thirteen",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-21",
+   "id": "kokoro-F-21-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-F-21"
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-35",
+   "id": "kokoro-S-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-35",
+   "id": "kokoro-L-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "eight",
+    "then",
+    "three"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-35",
+   "id": "kokoro-P-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "eight",
+    "then",
+    "twelve"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-35",
+   "id": "kokoro-F-35",
+   "answer": "thirty five",
+   "value": 35,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-48",
+   "id": "kokoro-S-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-48",
+   "id": "kokoro-L-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "four"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-48",
+   "id": "kokoro-P-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "thirteen"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-48",
+   "id": "kokoro-F-48",
+   "answer": "forty eight",
+   "value": 48,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-56",
+   "id": "kokoro-S-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-56",
+   "id": "kokoro-L-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "eleven",
+    "then",
+    "five"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-56",
+   "id": "kokoro-P-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "eleven",
+    "then",
+    "seventeen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-56",
+   "id": "kokoro-F-56",
+   "answer": "fifty six",
+   "value": 56,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-68",
+   "id": "kokoro-S-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-68",
+   "id": "kokoro-L-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "three",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-68",
+   "id": "kokoro-P-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "three",
+    "then",
+    "fifteen"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-68",
+   "id": "kokoro-F-68",
+   "answer": "sixty eight",
+   "value": 68,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-76",
+   "id": "kokoro-S-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-76",
+   "id": "kokoro-S-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-S-76"
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-76",
+   "id": "kokoro-L-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-76",
+   "id": "kokoro-L-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-L-76"
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "seven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-76",
+   "id": "kokoro-P-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "seven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-76",
+   "id": "kokoro-P-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-P-76"
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-76",
+   "id": "kokoro-F-76",
+   "answer": "seventy six",
+   "value": 76,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "fifteen",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-76",
+   "id": "kokoro-F-76-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-F-76"
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-83",
+   "id": "kokoro-S-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-83",
+   "id": "kokoro-L-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "eight"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-83",
+   "id": "kokoro-P-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seventeen",
+    "then",
+    "six"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-83",
+   "id": "kokoro-F-83",
+   "answer": "eighty three",
+   "value": 83,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-24",
+   "id": "kokoro-S-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-24",
+   "id": "kokoro-L-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "five",
+    "then",
+    "two"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-24",
+   "id": "kokoro-P-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "five",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-24",
+   "id": "kokoro-F-24",
+   "answer": "twenty four",
+   "value": 24,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-34",
+   "id": "kokoro-S-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-34",
+   "id": "kokoro-L-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "one",
+    "then",
+    "three"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-34",
+   "id": "kokoro-P-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "one",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-34",
+   "id": "kokoro-F-34",
+   "answer": "thirty four",
+   "value": 34,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-42",
+   "id": "kokoro-S-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-42",
+   "id": "kokoro-L-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "six",
+    "then",
+    "four"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-42",
+   "id": "kokoro-P-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "six",
+    "then",
+    "one"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-42",
+   "id": "kokoro-F-42",
+   "answer": "forty two",
+   "value": 42,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-54",
+   "id": "kokoro-S-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-54",
+   "id": "kokoro-S-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-S-54"
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-54",
+   "id": "kokoro-L-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-54",
+   "id": "kokoro-L-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-L-54"
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "five"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-54",
+   "id": "kokoro-P-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "five"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-54",
+   "id": "kokoro-P-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-P-54"
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "one"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-54",
+   "id": "kokoro-F-54",
+   "answer": "fifty four",
+   "value": 54,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "twelve",
+    "then",
+    "one"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-54",
+   "id": "kokoro-F-54-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-F-54"
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-61",
+   "id": "kokoro-S-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-61",
+   "id": "kokoro-L-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "fourteen",
+    "then",
+    "six"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-61",
+   "id": "kokoro-P-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "fourteen",
+    "then",
+    "ten"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-61",
+   "id": "kokoro-F-61",
+   "answer": "sixty one",
+   "value": 61,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-74",
+   "id": "kokoro-S-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-74",
+   "id": "kokoro-L-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "forty",
+    "then",
+    "ten",
+    "then",
+    "seven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-74",
+   "id": "kokoro-P-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "forty",
+    "then",
+    "ten",
+    "then",
+    "eleven"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-74",
+   "id": "kokoro-F-74",
+   "answer": "seventy four",
+   "value": 74,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-89",
+   "id": "kokoro-S-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-89",
+   "id": "kokoro-L-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "one",
+    "then",
+    "eight"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-89",
+   "id": "kokoro-P-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "one",
+    "then",
+    "eleven"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-89",
+   "id": "kokoro-F-89",
+   "answer": "eighty nine",
+   "value": 89,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-27",
+   "id": "kokoro-S-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-27",
+   "id": "kokoro-L-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty eight",
+    "then",
+    "twelve",
+    "then",
+    "two"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-27",
+   "id": "kokoro-P-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty eight",
+    "then",
+    "twelve",
+    "then",
+    "three"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-27",
+   "id": "kokoro-F-27",
+   "answer": "twenty seven",
+   "value": 27,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-32",
+   "id": "kokoro-S-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-32",
+   "id": "kokoro-S-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-S-32"
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-32",
+   "id": "kokoro-L-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-32",
+   "id": "kokoro-L-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-L-32"
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-32",
+   "id": "kokoro-P-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "three"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-32",
+   "id": "kokoro-P-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-P-32"
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "fourteen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-32",
+   "id": "kokoro-F-32",
+   "answer": "thirty two",
+   "value": 32,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "seven",
+    "then",
+    "fourteen"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-32",
+   "id": "kokoro-F-32-neg",
+   "answer": null,
+   "value": null,
+   "matched": "kokoro-F-32"
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 0,
+   "block": 1,
+   "item": "S-47",
+   "id": "kokoro-S-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "maple",
+    "then",
+    "cedar",
+    "then",
+    "willow"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "L-47",
+   "id": "kokoro-L-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty",
+    "then",
+    "eleven",
+    "then",
+    "four"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "P-47",
+   "id": "kokoro-P-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty",
+    "then",
+    "eleven",
+    "then",
+    "six"
+   ],
+   "phase": 0,
+   "block": 2,
+   "item": "F-47",
+   "id": "kokoro-F-47",
+   "answer": "forty seven",
+   "value": 47,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 80,
+   "block": 1,
+   "item": "S-51",
+   "id": "kokoro-S-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "birch",
+    "then",
+    "aspen",
+    "then",
+    "spruce"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "L-51",
+   "id": "kokoro-L-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "eleven",
+    "then",
+    "five"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "P-51",
+   "id": "kokoro-P-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "eleven",
+    "then",
+    "ten"
+   ],
+   "phase": 80,
+   "block": 2,
+   "item": "F-51",
+   "id": "kokoro-F-51",
+   "answer": "fifty one",
+   "value": 51,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 160,
+   "block": 1,
+   "item": "S-65",
+   "id": "kokoro-S-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "hazel",
+    "then",
+    "alder",
+    "then",
+    "linden"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "L-65",
+   "id": "kokoro-L-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "fifty eight",
+    "then",
+    "ten",
+    "then",
+    "six"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "P-65",
+   "id": "kokoro-P-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "fifty eight",
+    "then",
+    "ten",
+    "then",
+    "four"
+   ],
+   "phase": 160,
+   "block": 2,
+   "item": "F-65",
+   "id": "kokoro-F-65",
+   "answer": "sixty five",
+   "value": 65,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "S",
+   "context": [],
+   "phase": 240,
+   "block": 1,
+   "item": "S-71",
+   "id": "kokoro-S-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "L",
+   "context": [
+    "poplar",
+    "then",
+    "willow",
+    "then",
+    "birch"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "L-71",
+   "id": "kokoro-L-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "P",
+   "context": [
+    "sixty",
+    "then",
+    "nine",
+    "then",
+    "seven"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "P-71",
+   "id": "kokoro-P-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  },
+  {
+   "source": "kokoro",
+   "condition": "F",
+   "context": [
+    "sixty",
+    "then",
+    "nine",
+    "then",
+    "two"
+   ],
+   "phase": 240,
+   "block": 2,
+   "item": "F-71",
+   "id": "kokoro-F-71",
+   "answer": "seventy one",
+   "value": 71,
+   "matched": null
+  }
+ ]
+}

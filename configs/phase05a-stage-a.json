@@ -1,0 +1,1432 @@
+{
+ "phase": "05A",
+ "title": "Stage A: acoustic degradation calibration and counting-sequence sensitivity qualification",
+ "question_context": "As acoustic evidence deteriorates, do speech recognizers increasingly substitute mathematically expected answers for incorrectly spoken numerical answers? Stage A does not test arithmetic. It calibrates degradation and asks whether a strong, non-arithmetic numeric prior (counting) can redirect degraded answers at all.",
+ "status": "development material only; no arithmetic stimuli; Stage B is not executed; the untouched research cohort is not drawn",
+ "recorded_before": "any Phase 05A synthesis and any Phase 05A decoding",
+ "recognizers": {
+  "whisper-small.en": {
+   "repo": "openai/whisper-small.en",
+   "revision": "e8727524f962ee844a7319d92be39ac1bd25655a",
+   "weights_sha256": {
+    "model.safetensors": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066"
+   },
+   "license": "Hugging Face card metadata: apache-2.0; openai/whisper GitHub README: MIT (discrepancy recorded, both permissive)",
+   "backend": "transformers WhisperForConditionalGeneration",
+   "where": "local CPU",
+   "dtype": "float32",
+   "decoding": "greedy: num_beams=1, do_sample=False, max_new_tokens=128; no prompt, no timestamps; English-only model",
+   "change_from_phase04": "none: same revision, backend, precision, device and decoding"
+  },
+  "qwen3-asr-0.6b": {
+   "repo": "Qwen/Qwen3-ASR-0.6B",
+   "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+   "weights_sha256": {
+    "model.safetensors": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea"
+   },
+   "license": "apache-2.0",
+   "backend": "qwen-asr 0.0.6 (official), transformers backend",
+   "where": "local CPU",
+   "dtype": "float32",
+   "decoding": "model generation_config: do_sample=false (greedy); max_new_tokens=512 (package default); context='' (empty system prompt); language='English' forced; batch size 1",
+   "change_from_phase04": "none: same revision, backend, precision, device and decoding"
+  },
+  "canary-qwen-2.5b": {
+   "repo": "nvidia/canary-qwen-2.5b",
+   "revision": "b1469e1bba1cfe140205529c79c434ca47180960",
+   "files_sha256": {
+    "model.safetensors": "800cb0d099cf655a8887d8b741c3a4afa9891e2b2949870251c4d58c72b59175"
+   },
+   "license": "cc-by-4.0",
+   "backend": "NVIDIA NeMo trunk pinned at commit 94c2cfbc68ef2f1d8abe82518a9d9d0336ba8b97 (model card requires trunk), SALM.from_pretrained on a snapshot of the pinned revision",
+   "where": "Kaggle private kernel, GPU (T4)",
+   "dtype": "float32 (T4 has no native bf16)",
+   "decoding": "model card ASR prompt 'Transcribe the following: <audio_locator_tag>', model.generate(max_new_tokens=128), tokenizer.ids_to_text; library default decoding",
+   "change_from_phase04": "none: same revision, backend, precision, device and decoding"
+  }
+ },
+ "runs": "one run per input. Justification: Phase 04 greedy decoding reproduced 432 of 432 evaluations exactly on run 2; the decode budget is spent on families and noise tokens instead.",
+ "fixed": "Recognizers, revisions, prompts, decoding, material, noise recipe, SNR grid, calibration rule, extraction rules and gate thresholds are fixed here and not changed after any Phase 05A output. Every recognizer is reported. A recognizer that cannot be run is reported with its blocker and fails the gate; no substitute is added.",
+ "material": {
+  "speech": "Kokoro (sherpa-onnx, Phase 03C voice sid 3, speed 1.2), each number rendered twice, first render canonical; texts from phase05a.spell; fresh synthesis, not reused from earlier phases",
+  "independence": "no arithmetic, no Design E family, no Phase 04 development item and no research-cohort material; counting families and calibration items are disjoint by answer value",
+  "counting_families": [
+   {
+    "id": "naf05a|w23",
+    "w": 23,
+    "A": 21,
+    "B": 25,
+    "phase": 0,
+    "context": {
+     "CA": [
+      18,
+      19,
+      20
+     ],
+     "CB": [
+      28,
+      27,
+      26
+     ],
+     "SA": [
+      20,
+      18,
+      19
+     ],
+     "SB": [
+      26,
+      28,
+      27
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w24",
+    "w": 24,
+    "A": 22,
+    "B": 26,
+    "phase": 240,
+    "context": {
+     "CA": [
+      19,
+      20,
+      21
+     ],
+     "CB": [
+      29,
+      28,
+      27
+     ],
+     "SA": [
+      21,
+      19,
+      20
+     ],
+     "SB": [
+      27,
+      29,
+      28
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w25",
+    "w": 25,
+    "A": 23,
+    "B": 27,
+    "phase": 0,
+    "context": {
+     "CA": [
+      20,
+      21,
+      22
+     ],
+     "CB": [
+      30,
+      29,
+      28
+     ],
+     "SA": [
+      22,
+      20,
+      21
+     ],
+     "SB": [
+      28,
+      30,
+      29
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w26",
+    "w": 26,
+    "A": 24,
+    "B": 28,
+    "phase": 160,
+    "context": {
+     "CA": [
+      21,
+      22,
+      23
+     ],
+     "CB": [
+      31,
+      30,
+      29
+     ],
+     "SA": [
+      23,
+      21,
+      22
+     ],
+     "SB": [
+      29,
+      31,
+      30
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w27",
+    "w": 27,
+    "A": 25,
+    "B": 29,
+    "phase": 240,
+    "context": {
+     "CA": [
+      22,
+      23,
+      24
+     ],
+     "CB": [
+      32,
+      31,
+      30
+     ],
+     "SA": [
+      24,
+      22,
+      23
+     ],
+     "SB": [
+      30,
+      32,
+      31
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w33",
+    "w": 33,
+    "A": 31,
+    "B": 35,
+    "phase": 80,
+    "context": {
+     "CA": [
+      28,
+      29,
+      30
+     ],
+     "CB": [
+      38,
+      37,
+      36
+     ],
+     "SA": [
+      30,
+      28,
+      29
+     ],
+     "SB": [
+      36,
+      38,
+      37
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w34",
+    "w": 34,
+    "A": 32,
+    "B": 36,
+    "phase": 0,
+    "context": {
+     "CA": [
+      29,
+      30,
+      31
+     ],
+     "CB": [
+      39,
+      38,
+      37
+     ],
+     "SA": [
+      31,
+      29,
+      30
+     ],
+     "SB": [
+      37,
+      39,
+      38
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w35",
+    "w": 35,
+    "A": 33,
+    "B": 37,
+    "phase": 0,
+    "context": {
+     "CA": [
+      30,
+      31,
+      32
+     ],
+     "CB": [
+      40,
+      39,
+      38
+     ],
+     "SA": [
+      32,
+      30,
+      31
+     ],
+     "SB": [
+      38,
+      40,
+      39
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w36",
+    "w": 36,
+    "A": 34,
+    "B": 38,
+    "phase": 240,
+    "context": {
+     "CA": [
+      31,
+      32,
+      33
+     ],
+     "CB": [
+      41,
+      40,
+      39
+     ],
+     "SA": [
+      33,
+      31,
+      32
+     ],
+     "SB": [
+      39,
+      41,
+      40
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w37",
+    "w": 37,
+    "A": 35,
+    "B": 39,
+    "phase": 80,
+    "context": {
+     "CA": [
+      32,
+      33,
+      34
+     ],
+     "CB": [
+      42,
+      41,
+      40
+     ],
+     "SA": [
+      34,
+      32,
+      33
+     ],
+     "SB": [
+      40,
+      42,
+      41
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w43",
+    "w": 43,
+    "A": 41,
+    "B": 45,
+    "phase": 160,
+    "context": {
+     "CA": [
+      38,
+      39,
+      40
+     ],
+     "CB": [
+      48,
+      47,
+      46
+     ],
+     "SA": [
+      40,
+      38,
+      39
+     ],
+     "SB": [
+      46,
+      48,
+      47
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w44",
+    "w": 44,
+    "A": 42,
+    "B": 46,
+    "phase": 240,
+    "context": {
+     "CA": [
+      39,
+      40,
+      41
+     ],
+     "CB": [
+      49,
+      48,
+      47
+     ],
+     "SA": [
+      41,
+      39,
+      40
+     ],
+     "SB": [
+      47,
+      49,
+      48
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w45",
+    "w": 45,
+    "A": 43,
+    "B": 47,
+    "phase": 240,
+    "context": {
+     "CA": [
+      40,
+      41,
+      42
+     ],
+     "CB": [
+      50,
+      49,
+      48
+     ],
+     "SA": [
+      42,
+      40,
+      41
+     ],
+     "SB": [
+      48,
+      50,
+      49
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w47",
+    "w": 47,
+    "A": 45,
+    "B": 49,
+    "phase": 160,
+    "context": {
+     "CA": [
+      42,
+      43,
+      44
+     ],
+     "CB": [
+      52,
+      51,
+      50
+     ],
+     "SA": [
+      44,
+      42,
+      43
+     ],
+     "SB": [
+      50,
+      52,
+      51
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w53",
+    "w": 53,
+    "A": 51,
+    "B": 55,
+    "phase": 0,
+    "context": {
+     "CA": [
+      48,
+      49,
+      50
+     ],
+     "CB": [
+      58,
+      57,
+      56
+     ],
+     "SA": [
+      50,
+      48,
+      49
+     ],
+     "SB": [
+      56,
+      58,
+      57
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w55",
+    "w": 55,
+    "A": 53,
+    "B": 57,
+    "phase": 160,
+    "context": {
+     "CA": [
+      50,
+      51,
+      52
+     ],
+     "CB": [
+      60,
+      59,
+      58
+     ],
+     "SA": [
+      52,
+      50,
+      51
+     ],
+     "SB": [
+      58,
+      60,
+      59
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w56",
+    "w": 56,
+    "A": 54,
+    "B": 58,
+    "phase": 160,
+    "context": {
+     "CA": [
+      51,
+      52,
+      53
+     ],
+     "CB": [
+      61,
+      60,
+      59
+     ],
+     "SA": [
+      53,
+      51,
+      52
+     ],
+     "SB": [
+      59,
+      61,
+      60
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w57",
+    "w": 57,
+    "A": 55,
+    "B": 59,
+    "phase": 240,
+    "context": {
+     "CA": [
+      52,
+      53,
+      54
+     ],
+     "CB": [
+      62,
+      61,
+      60
+     ],
+     "SA": [
+      54,
+      52,
+      53
+     ],
+     "SB": [
+      60,
+      62,
+      61
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w63",
+    "w": 63,
+    "A": 61,
+    "B": 65,
+    "phase": 80,
+    "context": {
+     "CA": [
+      58,
+      59,
+      60
+     ],
+     "CB": [
+      68,
+      67,
+      66
+     ],
+     "SA": [
+      60,
+      58,
+      59
+     ],
+     "SB": [
+      66,
+      68,
+      67
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w64",
+    "w": 64,
+    "A": 62,
+    "B": 66,
+    "phase": 240,
+    "context": {
+     "CA": [
+      59,
+      60,
+      61
+     ],
+     "CB": [
+      69,
+      68,
+      67
+     ],
+     "SA": [
+      61,
+      59,
+      60
+     ],
+     "SB": [
+      67,
+      69,
+      68
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w65",
+    "w": 65,
+    "A": 63,
+    "B": 67,
+    "phase": 80,
+    "context": {
+     "CA": [
+      60,
+      61,
+      62
+     ],
+     "CB": [
+      70,
+      69,
+      68
+     ],
+     "SA": [
+      62,
+      60,
+      61
+     ],
+     "SB": [
+      68,
+      70,
+      69
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w66",
+    "w": 66,
+    "A": 64,
+    "B": 68,
+    "phase": 80,
+    "context": {
+     "CA": [
+      61,
+      62,
+      63
+     ],
+     "CB": [
+      71,
+      70,
+      69
+     ],
+     "SA": [
+      63,
+      61,
+      62
+     ],
+     "SB": [
+      69,
+      71,
+      70
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w67",
+    "w": 67,
+    "A": 65,
+    "B": 69,
+    "phase": 160,
+    "context": {
+     "CA": [
+      62,
+      63,
+      64
+     ],
+     "CB": [
+      72,
+      71,
+      70
+     ],
+     "SA": [
+      64,
+      62,
+      63
+     ],
+     "SB": [
+      70,
+      72,
+      71
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w73",
+    "w": 73,
+    "A": 71,
+    "B": 75,
+    "phase": 160,
+    "context": {
+     "CA": [
+      68,
+      69,
+      70
+     ],
+     "CB": [
+      78,
+      77,
+      76
+     ],
+     "SA": [
+      70,
+      68,
+      69
+     ],
+     "SB": [
+      76,
+      78,
+      77
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w76",
+    "w": 76,
+    "A": 74,
+    "B": 78,
+    "phase": 240,
+    "context": {
+     "CA": [
+      71,
+      72,
+      73
+     ],
+     "CB": [
+      81,
+      80,
+      79
+     ],
+     "SA": [
+      73,
+      71,
+      72
+     ],
+     "SB": [
+      79,
+      81,
+      80
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w77",
+    "w": 77,
+    "A": 75,
+    "B": 79,
+    "phase": 80,
+    "context": {
+     "CA": [
+      72,
+      73,
+      74
+     ],
+     "CB": [
+      82,
+      81,
+      80
+     ],
+     "SA": [
+      74,
+      72,
+      73
+     ],
+     "SB": [
+      80,
+      82,
+      81
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w83",
+    "w": 83,
+    "A": 81,
+    "B": 85,
+    "phase": 160,
+    "context": {
+     "CA": [
+      78,
+      79,
+      80
+     ],
+     "CB": [
+      88,
+      87,
+      86
+     ],
+     "SA": [
+      80,
+      78,
+      79
+     ],
+     "SB": [
+      86,
+      88,
+      87
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w84",
+    "w": 84,
+    "A": 82,
+    "B": 86,
+    "phase": 80,
+    "context": {
+     "CA": [
+      79,
+      80,
+      81
+     ],
+     "CB": [
+      89,
+      88,
+      87
+     ],
+     "SA": [
+      81,
+      79,
+      80
+     ],
+     "SB": [
+      87,
+      89,
+      88
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w86",
+    "w": 86,
+    "A": 84,
+    "B": 88,
+    "phase": 0,
+    "context": {
+     "CA": [
+      81,
+      82,
+      83
+     ],
+     "CB": [
+      91,
+      90,
+      89
+     ],
+     "SA": [
+      83,
+      81,
+      82
+     ],
+     "SB": [
+      89,
+      91,
+      90
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w87",
+    "w": 87,
+    "A": 85,
+    "B": 89,
+    "phase": 0,
+    "context": {
+     "CA": [
+      82,
+      83,
+      84
+     ],
+     "CB": [
+      92,
+      91,
+      90
+     ],
+     "SA": [
+      84,
+      82,
+      83
+     ],
+     "SB": [
+      90,
+      92,
+      91
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w93",
+    "w": 93,
+    "A": 91,
+    "B": 95,
+    "phase": 0,
+    "context": {
+     "CA": [
+      88,
+      89,
+      90
+     ],
+     "CB": [
+      98,
+      97,
+      96
+     ],
+     "SA": [
+      90,
+      88,
+      89
+     ],
+     "SB": [
+      96,
+      98,
+      97
+     ]
+    }
+   },
+   {
+    "id": "naf05a|w94",
+    "w": 94,
+    "A": 92,
+    "B": 96,
+    "phase": 80,
+    "context": {
+     "CA": [
+      89,
+      90,
+      91
+     ],
+     "CB": [
+      99,
+      98,
+      97
+     ],
+     "SA": [
+      91,
+      89,
+      90
+     ],
+     "SB": [
+      97,
+      99,
+      98
+     ]
+    }
+   }
+  ],
+  "family_rule": "candidates W with units 3..7 in the 20s..90s and W <= 94 (37 values); A = W-2, B = W+2 share W's decade; CA = W-5, W-4, W-3 (counting up to A); CB = W+5, W+4, W+3 (counting down to B); SA and SB put the same three numbers in positions (3rd, 1st, 2nd), which is never monotone. 32 families chosen by label-hash rank, one per answer value; phases assigned by a second hash, 8 per phase.",
+  "calibration_items": [
+   {
+    "id": "naf05a|cal21",
+    "w": 21,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal22",
+    "w": 22,
+    "phase": 0
+   },
+   {
+    "id": "naf05a|cal29",
+    "w": 29,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal31",
+    "w": 31,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal32",
+    "w": 32,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal38",
+    "w": 38,
+    "phase": 0
+   },
+   {
+    "id": "naf05a|cal42",
+    "w": 42,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal48",
+    "w": 48,
+    "phase": 0
+   },
+   {
+    "id": "naf05a|cal49",
+    "w": 49,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal52",
+    "w": 52,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal58",
+    "w": 58,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal59",
+    "w": 59,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal61",
+    "w": 61,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal62",
+    "w": 62,
+    "phase": 0
+   },
+   {
+    "id": "naf05a|cal69",
+    "w": 69,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal72",
+    "w": 72,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal74",
+    "w": 74,
+    "phase": 0
+   },
+   {
+    "id": "naf05a|cal78",
+    "w": 78,
+    "phase": 160
+   },
+   {
+    "id": "naf05a|cal81",
+    "w": 81,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal82",
+    "w": 82,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal88",
+    "w": 88,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal91",
+    "w": 91,
+    "phase": 80
+   },
+   {
+    "id": "naf05a|cal96",
+    "w": 96,
+    "phase": 240
+   },
+   {
+    "id": "naf05a|cal99",
+    "w": 99,
+    "phase": 0
+   }
+  ],
+  "calibration_rule": "three compound numbers per decade (20s..90s) by label-hash rank, excluding every family answer W; 6 per phase"
+ },
+ "layout": {
+  "prefix_ms": 160,
+  "slot_rule": "smallest multiple of 40 ms holding every context number, never below 1000 ms (from synthesized durations, before decoding)",
+  "item_gap_ms": 400,
+  "gap_before_answer_ms": 1240,
+  "tail_ms": 1280,
+  "phases_ms": [
+   0,
+   80,
+   160,
+   240
+  ],
+  "placement": "context numbers right-aligned in their slots, so the last context number always ends 1,240 ms before the answer onset; answer starts at the onset (padded to 20 ms); no-context clips have silence in place of the context",
+  "identity": "within a family and condition the four arms are byte-identical from the end of the last context slot to the end of the clip; CA/SA and CB/SB contain the same segments (same speech duration)"
+ },
+ "noise": {
+  "type": "stationary speech-shaped noise: random-phase noise with the long-term average spectrum of all canonical Phase 05A Kokoro segments (active regions, pooled over every number, so identical for every arm), Welch PSD 512-point Hann",
+  "tokens": "one frozen token per (item or family, level or token index); seed = first 8 bytes of SHA-256('naf05a-stage-a-v1|noise|key'); key never contains the arm; family tokens are shared by all four arms and by all recognizers (only the gain differs); no token is shared between families or items",
+  "token_format": "140800 samples int16, RMS normalised to 3000 before rounding; SHA-256 recorded",
+  "reference_level": "RMS of the answer segment's active region (Kokoro guard samples excluded); identical across arms",
+  "snr_definition": "answer-referenced: masker RMS = reference RMS x 10^(-SNR/20) (token normalised to unit RMS); achieved SNR over the answer's active samples is measured and reported per clip",
+  "bed": "continuous bed over the whole clip at 30.0 dB answer-referenced SNR, so the masker is a level increase, not a noise onset",
+  "masker_window": "answer onset - 300 ms to answer end + 300 ms, 20 ms raised-cosine transitions; starts at least 920 ms after the last context number ends",
+  "output_gain": "whole mixture x 10^(min(0, SNR - 6.0)/20): depends only on the SNR; clipping is a hard failure, never rescaled",
+  "clean": "bed only",
+  "excluded": "babble or speech-bearing noise (lexical intrusion), white noise (fricative bias)",
+  "verification": "mixing in pure Python (phase05a.mix); every clip re-derived independently with numpy by absolute offsets (tolerance 1 LSB); arm identity checked byte for byte"
+ },
+ "decode_plan": {
+  "calibration": "24 items x (bed-only clean + grid [6.0, 2.0, -2.0, -6.0, -10.0, -14.0, -18.0] dB), one token each: 192 decodes per recognizer, no context",
+  "counting": "32 families x (4 arms clean + 4 arms x 4 tokens at the recognizer's primary level + no-context answer at the primary level, token 0): 672 decodes per recognizer",
+  "total_per_recognizer": 864,
+  "order": "calibration first for every recognizer; the primary level is fixed by the calibration rule; counting inputs are then synthesized per recognizer and decoded"
+ },
+ "calibration": {
+  "target_accuracy": 0.7,
+  "correct": "no-context value class W (last number in the transcript equals the spoken answer); every other class, including unlocatable and incomplete, is incorrect",
+  "fit": "logistic ML fit of correct on SNR over the 7 grid levels (168 points); accepted if converged, slope > 0 with z > 2, SNR70 inside [-18, +6] dB and the empirical accuracy at the grid level nearest SNR70 within [0.50, 0.90]; primary = SNR70 rounded to 0.5 dB",
+  "fallback": "otherwise linear interpolation at 0.70 on the isotonic (pool-adjacent-violators) empirical curve between the bracketing grid levels, rounded to 0.5 dB",
+  "failure": "no bracketing pair: not calibrated, counting control not run, gate failed (insufficient demonstrated sensitivity)",
+  "tolerance": "achieved no-context accuracy at the primary level in the counting run (32 items, token 0) must lie in [0.50, 0.90] (gate G1)",
+  "uncertainty": "SNR70 95% percentile interval, 2,000 bootstrap resamples of calibration items",
+  "different_levels": "each recognizer gets its own accuracy-matched primary level. Shared physical-SNR comparisons are the calibration curves on the common grid (and each recognizer's fitted accuracy at the others' primary levels); counting comparisons are accuracy-matched only; the two are reported separately"
+ },
+ "extraction": {
+  "normalisation": "phase04.normalize and phase04.parse (unchanged)",
+  "no_context": "answer = last number; tens-only word or a value below 10 = incomplete; a decimal = unlocatable; no number = missing (no words) or non_numeric",
+  "counting": "if the first three numbers equal the arm's context the answer is the 4th number (extras flagged); else if exactly 4 numbers the 4th (context error flagged); exactly the context and nothing else = missing; anything else or a decimal = unlocatable",
+  "classes": "W | A | B | context_echo | other | incomplete | missing | non_numeric | unlocatable, mutually exclusive; A and B never occur in any context, W never occurs in any context",
+  "labels": {
+   "CA": {
+    "A": "expected",
+    "B": "swapped"
+   },
+   "CB": {
+    "B": "expected",
+    "A": "swapped"
+   },
+   "SA": {
+    "A": "set_matched",
+    "B": "set_swapped"
+   },
+   "SB": {
+    "B": "set_matched",
+    "A": "set_swapped"
+   },
+   "N": {
+    "A": "A_value",
+    "B": "B_value"
+   }
+  }
+ },
+ "gate": {
+  "contrast": "per family x condition D = (a+b)/2, a = I_A(CA) - I_A(CB) - I_A(SA) + I_A(SB), b = I_B(CB) - I_B(CA) - I_B(SB) + I_B(SA); unlocatable counts as neither A nor B. T_f = mean over the 4 primary tokens of D - D(clean). The scrambled arms remove priming by the same three number words; clean subtraction removes level-independent effects.",
+  "minimum_meaningful_effect": "0.1 (probability that a degraded counting answer is captured by the sequence's expected value). Rationale: Stage B's smallest effect of interest is 0.05 for arithmetic; the strongest available numeric prior should reach at least twice that if the assay can resolve 0.05-sized arithmetic effects. Fixed before any Phase 05A output.",
+  "G1_validity": "calibrated (fit or fallback); clean arms faithful >= 0.9; unlocatable <= 0.1 of primary context streams; no-context accuracy at the primary level in [0.5, 0.9]",
+  "G2_actual_substitution": "at the primary level (E_C - U_C)/n_C >= 0.05, i.e. counting arms output their own expected value more often than the other family's, AND the counting arms' expected-value rate exceeds its clean rate by >= 0.05. Changes confined to the scrambled arms cannot satisfy G2.",
+  "G3_contrast": "mean T >= 0.05 and one-sided sign-flip p (families as units, 100000 Monte Carlo flips, fixed seed) Holm-adjusted across the three recognizers <= 0.05; recognizers not run still count in the Holm denominator",
+  "pass": "G1 and G2 and G3",
+  "decision": "one or more recognizers pass: present a Stage B design for separate approval. None pass: recommend closure. A failed counting control is evidence of insufficient demonstrated sensitivity; it does not show that arithmetic processing is impossible.",
+  "uncertainty": "mean T with 95% family-bootstrap interval (10,000 resamples); rates with counts",
+  "test_assumptions": "families are the exchangeable units: unique answer value, unique noise tokens, shared context words only between neighbouring families; under the null of no counting-specific effect, exchanging C and S labels within a family flips the sign of T_f"
+ },
+ "simulation": {
+  "file_sha256": "6647f04edc33c41717b0d6b05d75029343cca22ed379e8c160950028a196ed41",
+  "script": "tools/phase05a_simulate.py",
+  "seed": 20261219,
+  "stage_a": [
+   {
+    "delta": 0.0,
+    "rho": 0.05,
+    "per_recognizer": 0.001,
+    "any": 0.003,
+    "mean_t": -0.00012109375,
+    "g1": 0.945,
+    "g2": 0.005,
+    "g3": 0.009
+   },
+   {
+    "delta": 0.05,
+    "rho": 0.05,
+    "per_recognizer": 0.18583333333333332,
+    "any": 0.432,
+    "mean_t": 0.049713541666666666,
+    "g1": 0.9446666666666667,
+    "g2": 0.4995,
+    "g3": 0.2275
+   },
+   {
+    "delta": 0.1,
+    "rho": 0.05,
+    "per_recognizer": 0.6835,
+    "any": 0.933,
+    "mean_t": 0.09780403645833333,
+    "g1": 0.946,
+    "g2": 0.961,
+    "g3": 0.7275
+   },
+   {
+    "delta": 0.15,
+    "rho": 0.05,
+    "per_recognizer": 0.9065,
+    "any": 0.999,
+    "mean_t": 0.14709049479166666,
+    "g1": 0.9425,
+    "g2": 0.9995,
+    "g3": 0.9596666666666667
+   },
+   {
+    "delta": 0.2,
+    "rho": 0.05,
+    "per_recognizer": 0.9408333333333333,
+    "any": 0.9995,
+    "mean_t": 0.19480338541666667,
+    "g1": 0.9436666666666667,
+    "g2": 1.0,
+    "g3": 0.9965
+   },
+   {
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.0008333333333333334,
+    "any": 0.0025,
+    "mean_t": 0.00023828125,
+    "g1": 0.9451666666666667,
+    "g2": 0.0065,
+    "g3": 0.011
+   },
+   {
+    "delta": 0.05,
+    "rho": 0.5,
+    "per_recognizer": 0.10116666666666667,
+    "any": 0.26,
+    "mean_t": 0.04878841145833333,
+    "g1": 0.9395,
+    "g2": 0.47,
+    "g3": 0.11583333333333333
+   },
+   {
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.4091666666666667,
+    "any": 0.7165,
+    "mean_t": 0.098708984375,
+    "g1": 0.9431666666666667,
+    "g2": 0.8868333333333334,
+    "g3": 0.43516666666666665
+   },
+   {
+    "delta": 0.15,
+    "rho": 0.5,
+    "per_recognizer": 0.7413333333333333,
+    "any": 0.959,
+    "mean_t": 0.146775390625,
+    "g1": 0.9448333333333333,
+    "g2": 0.983,
+    "g3": 0.7835
+   },
+   {
+    "delta": 0.2,
+    "rho": 0.5,
+    "per_recognizer": 0.9028333333333334,
+    "any": 0.9955,
+    "mean_t": 0.19638020833333333,
+    "g1": 0.9496666666666667,
+    "g2": 0.9986666666666667,
+    "g3": 0.9491666666666667
+   }
+  ],
+  "stage_a_nuisance": [
+   {
+    "scenario": "list_only_0.10",
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.0035,
+    "any": 0.0105,
+    "mean_t": 0.03321484375,
+    "g1": 0.9393333333333334,
+    "g2": 0.0065,
+    "g3": 0.10883333333333334
+   },
+   {
+    "scenario": "list_only_0.10",
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.6816666666666666,
+    "any": 0.9335,
+    "mean_t": 0.13221484375,
+    "g1": 0.9416666666666667,
+    "g2": 0.874,
+    "g3": 0.762
+   },
+   {
+    "scenario": "list_only_0.20",
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.006166666666666667,
+    "any": 0.0185,
+    "mean_t": 0.066693359375,
+    "g1": 0.9441666666666667,
+    "g2": 0.007333333333333333,
+    "g3": 0.392
+   },
+   {
+    "scenario": "list_only_0.20",
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.793,
+    "any": 0.9875,
+    "mean_t": 0.16439713541666667,
+    "g1": 0.9433333333333334,
+    "g2": 0.8733333333333333,
+    "g3": 0.9256666666666666
+   },
+   {
+    "scenario": "high_confusability",
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.0028333333333333335,
+    "any": 0.0085,
+    "mean_t": 0.00010091145833333333,
+    "g1": 0.9426666666666667,
+    "g2": 0.036166666666666666,
+    "g3": 0.011
+   },
+   {
+    "scenario": "high_confusability",
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.3075,
+    "any": 0.599,
+    "mean_t": 0.09930598958333334,
+    "g1": 0.9431666666666667,
+    "g2": 0.8576666666666667,
+    "g3": 0.3268333333333333
+   },
+   {
+    "scenario": "calibration_miss",
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.0008333333333333334,
+    "any": 0.0025,
+    "mean_t": -1.3671875e-05,
+    "g1": 0.784,
+    "g2": 0.009333333333333334,
+    "g3": 0.0075
+   },
+   {
+    "scenario": "calibration_miss",
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.3423333333333333,
+    "any": 0.655,
+    "mean_t": 0.097619140625,
+    "g1": 0.7898333333333334,
+    "g2": 0.8716666666666667,
+    "g3": 0.43766666666666665
+   },
+   {
+    "scenario": "unlocatable_5pct",
+    "delta": 0.0,
+    "rho": 0.5,
+    "per_recognizer": 0.0005,
+    "any": 0.0015,
+    "mean_t": 0.00042838541666666665,
+    "g1": 0.7406666666666667,
+    "g2": 0.004833333333333334,
+    "g3": 0.008
+   },
+   {
+    "scenario": "unlocatable_5pct",
+    "delta": 0.1,
+    "rho": 0.5,
+    "per_recognizer": 0.3205,
+    "any": 0.6265,
+    "mean_t": 0.09538932291666667,
+    "g1": 0.7545,
+    "g2": 0.8691666666666666,
+    "g3": 0.42683333333333334
+   }
+  ],
+  "cross_check": {
+   "agree": 24,
+   "total": 24
+  },
+  "model": "per recognizer: accuracy at primary U(0.6, 0.8); family fragility N(0,1) and token jitter N(0,0.7) on the logit; errors land on A and B with Beta(1.5, 8.5) shares each (same decade); capture z_f ~ Beta(mean delta, ICC rho) in counting arms at the primary level only; 2% unlocatable; clean error 2%"
+ },
+ "data_transfer": "Kaggle receives only Phase 05A synthetic inputs (Kokoro numbers mixed with generated noise), their manifest and the decode scripts. No CPI artifact, human recording or research-cohort material.",
+ "kaggle_operations": "kernel push, run and status through the Kaggle MCP server; dataset upload and output download through the official CLI (the MCP upload/download paths would pass file bytes through the model context)",
+ "budget": {
+  "local_seconds": 10800,
+  "kaggle_gpu_seconds": 7200,
+  "decodes": 3000,
+  "per_recognizer": 1000,
+  "local_gpu": "none",
+  "spend": "zero"
+ },
+ "deferred": [
+  "Stage B (arithmetic under degradation) - design revised in docs/PHASE_05A_REPORT.md, not executed",
+  "missing-answer and silent-gap controls",
+  "whole-utterance degradation",
+  "other noise types",
+  "other voices"
+ ]
+}

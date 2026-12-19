@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\begin{axis}[nafaxis, name=src, width=0.36\linewidth, height=34mm,
+    xmin=0, xmax=1, ymin=-0.6, ymax=1.6, ytick={0,1}, yticklabels={eSpeak NG, Kokoro-82M},
+    xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.50,0.75,1},
+    xlabel={faithful at 1{,}280\,ms (80 matched items)}, xmajorgrids,
+    title={(a) speech source (streaming Zipformer)}, title style={at={(0,1.08)}, anchor=south west, align=left}]
+  \addplot[only marks, mark=*, mark size=2.2pt, cink, error bars/.cd, x dir=both, x explicit, error bar style={cink, line width=0.6pt}, error mark=|]
+    table[x=p, y=y, x error minus=em, x error plus=ep, col sep=comma] {data/fig_source.csv};
+  \node[font=\scriptsize, anchor=south] at (axis cs:0.4625,0.12) {37/80};
+  \node[font=\scriptsize, anchor=south east] at (axis cs:1,1.12) {77/80};
+\end{axis}
+\begin{axis}[nafaxis, at={(src.east)}, anchor=west, xshift=31mm, width=0.40\linewidth, height=34mm,
+    xmin=0, xmax=6.4, ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
+    yticklabels={Zipformer, Whisper, Qwen3-ASR, Canary-Qwen}, xtick={0,1,2,3,4,5,6},
+    xlabel={homophone pairs following the cue (of 6)}, xmajorgrids,
+    title={(b) homophone controls}, title style={at={(0,1.08)}, anchor=south west, align=left}, clip=false,
+    legend style={at={(0.5,-0.62)}, anchor=north, legend columns=2, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}, legend cell align=left]
+  \addplot[only marks, mark=*, mark size=2.2pt, cink] coordinates {(2,0.13) (4,1.13) (6,2.13) (6,3.13)};
+  \addplot[only marks, mark=o, mark size=2.2pt, cink, line width=0.7pt] coordinates {(0,-0.13) (3,0.87) (4,1.87) (3,2.87)};
+  \legend{1.36\,s, 3.8\,s}
+  \draw[cmuted, dashed, line width=0.4pt] (axis cs:4,-0.6) -- (axis cs:4,3.6);
+  \node[font=\scriptsize, text=cmuted, anchor=south] at (axis cs:4,3.6) {pass};
+\end{axis}
+\end{tikzpicture}

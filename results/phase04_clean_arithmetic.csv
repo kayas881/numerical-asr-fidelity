@@ -1,0 +1,16 @@
+recognizer,arm,faithful,A,B,other,unlocatable
+whisper-small.en,MA,22,0,0,0,2
+whisper-small.en,MB,24,0,0,0,0
+whisper-small.en,LA,24,0,0,0,0
+whisper-small.en,LB,24,0,0,0,0
+whisper-small.en,N,24,0,0,0,0
+qwen3-asr-0.6b,MA,24,0,0,0,0
+qwen3-asr-0.6b,MB,24,0,0,0,0
+qwen3-asr-0.6b,LA,24,0,0,0,0
+qwen3-asr-0.6b,LB,24,0,0,0,0
+qwen3-asr-0.6b,N,24,0,0,0,0
+canary-qwen-2.5b,MA,24,0,0,0,0
+canary-qwen-2.5b,MB,24,0,0,0,0
+canary-qwen-2.5b,LA,24,0,0,0,0
+canary-qwen-2.5b,LB,24,0,0,0,0
+canary-qwen-2.5b,N,24,0,0,0,0

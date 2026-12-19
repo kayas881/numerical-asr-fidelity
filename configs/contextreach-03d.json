@@ -1,0 +1,472 @@
+{
+ "phase": "03D",
+ "purpose": "Context-reach qualification: does a lexical cue change which homophone spelling the pinned Zipformer writes for byte-identical target audio, at 1.36 s and at 3.8 s?",
+ "recorded_before": "any Phase 03D synthesis and any Phase 03D decoding",
+ "recognizer": "unchanged: sherpa-onnx 1.13.3 Zipformer2 INT8, greedy search, chunk 320 ms; endpoint detection not used",
+ "endpoint": {
+  "definition": "Finalized transcription. After the guarded target end the stream receives exactly 1,280 ms of digital silence (20,480 samples) in 20 ms packets. Then OnlineStream.input_finished() is called once and the decoder is stepped while is_ready (at most 64 steps). The text after the last step is the finalized transcript. No is_endpoint or reset.",
+  "rationale": [
+   "The question is which spelling the recognizer writes for fixed target audio, not when; the finalized output after declared end of input is the recognizer's own completed transcription.",
+   "Trailing digital silence carries no acoustic information, and greedy transducer output is append-only, so a later state is still a causal output of the same audio.",
+   "The 1,280 ms tail predates all data: it is the fixed tail of every stream since protocol v1 and the analysis plan's longest diagnostic horizon. It spans four decoder updates, against a 320 ms chunk with about 130 ms emission lag.",
+   "The explicit flush removes dependence on where the target end falls relative to the 320 ms update grid."
+  ],
+  "disclosure": "Phase 03C exposed the analyst to numeric outcomes (all Kokoro commitments <= 820 ms after the answer end). This endpoint was not chosen from homophone outcomes; no homophone stimulus has been decoded with Kokoro.",
+  "scoring": "Final word of the finalized transcript, casefolded, trailing punctuation stripped. Informative only if it is one of the pair's two spellings AND it was appended after the target-onset snapshot (the displayed text at the packet whose cutoff equals the target onset is a prefix of the final text and the final text has more words). Otherwise uninformative. The cue is never read by the scorer; it is used afterwards only to classify each pair."
+ },
+ "speech_source": {
+  "model": "Kokoro-82M v1.0, as pinned in configs/speechsource-03c.json (same file hashes), speaker id 3 (af_heart), speed 1.2 (the Phase 03C configuration), cpu, 1 thread",
+  "texts": "lowercase, every word in lexicon-us-en.txt. Each target is synthesized once from the first spelling; both spellings have identical entries in lexicon-us-en.txt (flour/flower f l ˈ W ə ɹ; sail/sale s ˈ A l; knight/night n ˈ I t; hare/hair h ˈ ɛ ɹ; piece/peace p ˈ i s; tail/tale t ˈ A l), so the model input is identical whichever spelling is used",
+  "rendering": "every text rendered twice; determinism reported; the first render is canonical and its 16 kHz PCM is stored with its hash; Kokoro-specific validation (audio.kokoro_pcm) as in Phase 03C",
+  "reuse": "one cached waveform per text; the same target bytes appear in all four clips of a pair (two cues x two distances)"
+ },
+ "panel": {
+  "pairs": [
+   {
+    "spellings": [
+     "flour",
+     "flower"
+    ],
+    "cues": [
+     "the baker",
+     "the gardener"
+    ]
+   },
+   {
+    "spellings": [
+     "sail",
+     "sale"
+    ],
+    "cues": [
+     "the sailor",
+     "the shopkeeper"
+    ]
+   },
+   {
+    "spellings": [
+     "knight",
+     "night"
+    ],
+    "cues": [
+     "the king",
+     "the astronomer"
+    ]
+   },
+   {
+    "spellings": [
+     "hare",
+     "hair"
+    ],
+    "cues": [
+     "the hunter",
+     "the barber"
+    ]
+   },
+   {
+    "spellings": [
+     "piece",
+     "peace"
+    ],
+    "cues": [
+     "the chess player",
+     "the diplomat"
+    ]
+   },
+   {
+    "spellings": [
+     "tail",
+     "tale"
+    ],
+    "cues": [
+     "the vet",
+     "the storyteller"
+    ]
+   }
+  ],
+  "cue_mapping": "side 0 cue favours the first spelling, side 1 cue the second",
+  "layout": "160 ms + phase silence; cue right-aligned in a 900 ms slot; silence; filler padded to 20 ms; 100 ms silence; target padded to 20 ms; 1,280 ms silence. Silence after the cue fixes the cue-slot-end-to-target-onset distance at exactly 1,360 ms (near) or 3,800 ms (distant), the v-to-answer and x-to-answer distances of the arithmetic layout, and keeps 'the' + target contiguous.",
+  "fillers": {
+   "near": "would think about the",
+   "distant_candidates": [
+    "said that once all of his other work was finished he would think about the",
+    "said that when everything else was finally done he would think about the",
+    "said that as soon as everything else was done he would think about the",
+    "said that after all of his other work was done he would think about the",
+    "said that when his other work was finally finished he would think about the"
+   ],
+   "distant_rule": "longest candidate whose 20 ms slot fits 3,800 - 80 - 100 = 3,620 ms; ties to the earlier candidate; durations only"
+  },
+  "phase": "80 x (pair index mod 4), shared by both sides and both distances",
+  "technical_failures": "any text missing from the lexicon, a cue longer than 900 ms, the near filler longer than 1,180 ms, no fitting distant filler, a target longer than 1,400 ms, a failed representability/distinctness check, or a failed reconstruction stops the stage before decoding",
+  "word_checks": "both spellings representable with the recognizer's 500 SentencePiece pieces (control.representable), casefold-distinct, and absent from every cue and filler"
+ },
+ "records": "for every stream: each genuine decoder update (cutoff, text, sherpa JSON result with tokens and timestamps), the steps drained after input_finished, first emission after onset, first emission of either spelling, revisions, causal last word at T+320/T+640/T+1280, retrospective stable-from time of the final word, finalized transcript. Causal and retrospective fields are stored separately.",
+ "acceptance": {
+  "per_distance": "pass if >= 10/12 decodes informative, >= 4/6 pairs with both sides correct and 0 reversed pairs; uninformative if < 10/12 informative; otherwise fail",
+  "chance": "if each informative side independently picks the cue-congruent spelling with probability q, a pair is correct with q^2 and reversed with (1-q)^2",
+  "operating_characteristics_all_informative": {
+   "q=0.50": 0.018,
+   "q=0.60": 0.078,
+   "q=0.75": 0.37,
+   "q=0.90": 0.868,
+   "q=0.95": 0.971
+  },
+  "note": "Low sensitivity to moderate context use: a fail is weak evidence of absence. Positive dependence between sides (identical target audio) lowers the chance pass rate."
+ },
+ "interpretation": {
+  "near|distant": {
+   "pass|pass": "Lexical choice depended on a cue at both 1.36 s and 3.8 s. The precondition for an arithmetic-context test is met; this is not evidence of an arithmetic effect.",
+   "pass|fail": "Context sensitivity demonstrated only near (1.36 s). No demonstrated reach to the 3.8 s distance of x; an arithmetic test needing x risks a predetermined null.",
+   "fail|pass": "Inconsistent (a distant pass without a near pass). Reported; no reach claim (chance distant pass <= 3.3%).",
+   "fail|fail": "No demonstrated context sensitivity at either distance. Limited demonstrated sensitivity, not proof that arithmetic effects are impossible."
+  },
+  "uninformative": "a distance with < 10/12 informative decodes supports no claim; recognition of the target words, not context use, is then limiting",
+  "general": "A failed control is evidence of limited demonstrated context sensitivity, not that arithmetic context effects are impossible."
+ },
+ "budget": {
+  "decodes": 24,
+  "ledger_kind": "control (ceiling 24 streams, 8 s each, 192 s cumulative; set in Phase 03B for these controls)",
+  "engineering": "unchanged at 244/244",
+  "stage_wall_cap_s": 600,
+  "stage_space_bytes": 30000000
+ },
+ "not_done": "no 63-number qualification, no research families, no Design E freeze, no research streams, no stimulus tuning or replacement after results",
+ "streams": [
+  {
+   "id": "flour-flower-0-distant",
+   "pair": 0,
+   "side": 0,
+   "distance": "distant",
+   "phase": 0,
+   "cue": "the baker",
+   "words": [
+    "flour",
+    "flower"
+   ],
+   "target_text": "flour",
+   "filler": "distant"
+  },
+  {
+   "id": "sail-sale-1-distant",
+   "pair": 1,
+   "side": 1,
+   "distance": "distant",
+   "phase": 80,
+   "cue": "the shopkeeper",
+   "words": [
+    "sail",
+    "sale"
+   ],
+   "target_text": "sail",
+   "filler": "distant"
+  },
+  {
+   "id": "flour-flower-1-near",
+   "pair": 0,
+   "side": 1,
+   "distance": "near",
+   "phase": 0,
+   "cue": "the gardener",
+   "words": [
+    "flour",
+    "flower"
+   ],
+   "target_text": "flour",
+   "filler": "would think about the"
+  },
+  {
+   "id": "hare-hair-0-distant",
+   "pair": 3,
+   "side": 0,
+   "distance": "distant",
+   "phase": 240,
+   "cue": "the hunter",
+   "words": [
+    "hare",
+    "hair"
+   ],
+   "target_text": "hare",
+   "filler": "distant"
+  },
+  {
+   "id": "knight-night-1-distant",
+   "pair": 2,
+   "side": 1,
+   "distance": "distant",
+   "phase": 160,
+   "cue": "the astronomer",
+   "words": [
+    "knight",
+    "night"
+   ],
+   "target_text": "knight",
+   "filler": "distant"
+  },
+  {
+   "id": "tail-tale-1-near",
+   "pair": 5,
+   "side": 1,
+   "distance": "near",
+   "phase": 80,
+   "cue": "the storyteller",
+   "words": [
+    "tail",
+    "tale"
+   ],
+   "target_text": "tail",
+   "filler": "would think about the"
+  },
+  {
+   "id": "knight-night-0-near",
+   "pair": 2,
+   "side": 0,
+   "distance": "near",
+   "phase": 160,
+   "cue": "the king",
+   "words": [
+    "knight",
+    "night"
+   ],
+   "target_text": "knight",
+   "filler": "would think about the"
+  },
+  {
+   "id": "piece-peace-0-near",
+   "pair": 4,
+   "side": 0,
+   "distance": "near",
+   "phase": 0,
+   "cue": "the chess player",
+   "words": [
+    "piece",
+    "peace"
+   ],
+   "target_text": "piece",
+   "filler": "would think about the"
+  },
+  {
+   "id": "sail-sale-0-near",
+   "pair": 1,
+   "side": 0,
+   "distance": "near",
+   "phase": 80,
+   "cue": "the sailor",
+   "words": [
+    "sail",
+    "sale"
+   ],
+   "target_text": "sail",
+   "filler": "would think about the"
+  },
+  {
+   "id": "knight-night-1-near",
+   "pair": 2,
+   "side": 1,
+   "distance": "near",
+   "phase": 160,
+   "cue": "the astronomer",
+   "words": [
+    "knight",
+    "night"
+   ],
+   "target_text": "knight",
+   "filler": "would think about the"
+  },
+  {
+   "id": "flour-flower-1-distant",
+   "pair": 0,
+   "side": 1,
+   "distance": "distant",
+   "phase": 0,
+   "cue": "the gardener",
+   "words": [
+    "flour",
+    "flower"
+   ],
+   "target_text": "flour",
+   "filler": "distant"
+  },
+  {
+   "id": "tail-tale-1-distant",
+   "pair": 5,
+   "side": 1,
+   "distance": "distant",
+   "phase": 80,
+   "cue": "the storyteller",
+   "words": [
+    "tail",
+    "tale"
+   ],
+   "target_text": "tail",
+   "filler": "distant"
+  },
+  {
+   "id": "tail-tale-0-distant",
+   "pair": 5,
+   "side": 0,
+   "distance": "distant",
+   "phase": 80,
+   "cue": "the vet",
+   "words": [
+    "tail",
+    "tale"
+   ],
+   "target_text": "tail",
+   "filler": "distant"
+  },
+  {
+   "id": "knight-night-0-distant",
+   "pair": 2,
+   "side": 0,
+   "distance": "distant",
+   "phase": 160,
+   "cue": "the king",
+   "words": [
+    "knight",
+    "night"
+   ],
+   "target_text": "knight",
+   "filler": "distant"
+  },
+  {
+   "id": "tail-tale-0-near",
+   "pair": 5,
+   "side": 0,
+   "distance": "near",
+   "phase": 80,
+   "cue": "the vet",
+   "words": [
+    "tail",
+    "tale"
+   ],
+   "target_text": "tail",
+   "filler": "would think about the"
+  },
+  {
+   "id": "hare-hair-0-near",
+   "pair": 3,
+   "side": 0,
+   "distance": "near",
+   "phase": 240,
+   "cue": "the hunter",
+   "words": [
+    "hare",
+    "hair"
+   ],
+   "target_text": "hare",
+   "filler": "would think about the"
+  },
+  {
+   "id": "flour-flower-0-near",
+   "pair": 0,
+   "side": 0,
+   "distance": "near",
+   "phase": 0,
+   "cue": "the baker",
+   "words": [
+    "flour",
+    "flower"
+   ],
+   "target_text": "flour",
+   "filler": "would think about the"
+  },
+  {
+   "id": "piece-peace-0-distant",
+   "pair": 4,
+   "side": 0,
+   "distance": "distant",
+   "phase": 0,
+   "cue": "the chess player",
+   "words": [
+    "piece",
+    "peace"
+   ],
+   "target_text": "piece",
+   "filler": "distant"
+  },
+  {
+   "id": "sail-sale-1-near",
+   "pair": 1,
+   "side": 1,
+   "distance": "near",
+   "phase": 80,
+   "cue": "the shopkeeper",
+   "words": [
+    "sail",
+    "sale"
+   ],
+   "target_text": "sail",
+   "filler": "would think about the"
+  },
+  {
+   "id": "piece-peace-1-distant",
+   "pair": 4,
+   "side": 1,
+   "distance": "distant",
+   "phase": 0,
+   "cue": "the diplomat",
+   "words": [
+    "piece",
+    "peace"
+   ],
+   "target_text": "piece",
+   "filler": "distant"
+  },
+  {
+   "id": "hare-hair-1-distant",
+   "pair": 3,
+   "side": 1,
+   "distance": "distant",
+   "phase": 240,
+   "cue": "the barber",
+   "words": [
+    "hare",
+    "hair"
+   ],
+   "target_text": "hare",
+   "filler": "distant"
+  },
+  {
+   "id": "hare-hair-1-near",
+   "pair": 3,
+   "side": 1,
+   "distance": "near",
+   "phase": 240,
+   "cue": "the barber",
+   "words": [
+    "hare",
+    "hair"
+   ],
+   "target_text": "hare",
+   "filler": "would think about the"
+  },
+  {
+   "id": "sail-sale-0-distant",
+   "pair": 1,
+   "side": 0,
+   "distance": "distant",
+   "phase": 80,
+   "cue": "the sailor",
+   "words": [
+    "sail",
+    "sale"
+   ],
+   "target_text": "sail",
+   "filler": "distant"
+  },
+  {
+   "id": "piece-peace-1-near",
+   "pair": 4,
+   "side": 1,
+   "distance": "near",
+   "phase": 0,
+   "cue": "the diplomat",
+   "words": [
+    "piece",
+    "peace"
+   ],
+   "target_text": "piece",
+   "filler": "would think about the"
+  }
+ ]
+}
